@@ -5,7 +5,7 @@ import { cn, cva } from "../lib/utils";
 export type AvatarSize = "sm" | "default" | "lg";
 
 const avatarSizes = cva(
-  "items-center justify-center overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800",
+  "relative items-center justify-center overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800",
   {
     variants: {
       size: {
@@ -44,5 +44,42 @@ export function AvatarFallback(props: { text?: string; class?: string; children?
       {props.text}
       {props.children}
     </Text>
+  );
+}
+
+export function AvatarBadge(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View
+      class={cn(
+        "absolute right-0 bottom-0 size-2.5 items-center justify-center rounded-full border-2 border-white bg-emerald-500 dark:border-zinc-950",
+        props.class,
+      )}
+    >
+      {props.children}
+    </View>
+  );
+}
+
+export function AvatarGroup(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("flex-row items-center -space-x-2", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function AvatarGroupCount(props: { count?: number | string; class?: string; children?: JSX.Element }) {
+  return (
+    <View
+      class={cn(
+        "size-8 items-center justify-center rounded-full border-2 border-white bg-zinc-100 dark:border-zinc-950 dark:bg-zinc-800",
+        props.class,
+      )}
+    >
+      <Text class="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+        {props.count !== undefined ? `+${props.count}` : ""}
+        {props.children}
+      </Text>
+    </View>
   );
 }

@@ -11,7 +11,15 @@ export type ButtonVariant =
   | "ghost"
   | "link";
 
-export type ButtonSize = "default" | "sm" | "lg" | "icon";
+export type ButtonSize =
+  | "default"
+  | "xs"
+  | "sm"
+  | "lg"
+  | "icon"
+  | "icon-xs"
+  | "icon-sm"
+  | "icon-lg";
 
 const buttonContainerVariants = cva(
   "flex-row items-center justify-center gap-2 rounded-md transition-all duration-150 ease-out active:scale-[0.98]",
@@ -31,9 +39,13 @@ const buttonContainerVariants = cva(
       },
       size: {
         default: "h-9 px-4 py-2",
+        xs: "h-6 gap-1 rounded-md px-2",
         sm: "h-8 rounded-md px-3",
         lg: "h-10 rounded-md px-6",
         icon: "size-9 p-0",
+        "icon-xs": "size-6 rounded-md p-0",
+        "icon-sm": "size-8 p-0",
+        "icon-lg": "size-10 p-0",
       },
     },
     defaultVariants: {
@@ -55,9 +67,13 @@ const buttonTextVariants = cva("font-medium", {
     },
     size: {
       default: "text-sm",
+      xs: "text-xs",
       sm: "text-xs",
       lg: "text-sm",
       icon: "text-sm",
+      "icon-xs": "text-xs",
+      "icon-sm": "text-xs",
+      "icon-lg": "text-base",
     },
   },
   defaultVariants: {

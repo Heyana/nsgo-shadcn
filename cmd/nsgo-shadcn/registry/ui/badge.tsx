@@ -8,6 +8,8 @@ export type BadgeVariant =
   | "secondary"
   | "destructive"
   | "outline"
+  | "ghost"
+  | "link"
   | "success";
 
 const badgeVariants = cva(
@@ -22,6 +24,10 @@ const badgeVariants = cva(
           "border-transparent bg-red-600 dark:bg-red-600/90",
         outline:
           "border-zinc-200 bg-transparent dark:border-zinc-800",
+        ghost:
+          "border-transparent bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800",
+        link:
+          "border-transparent bg-transparent px-0",
         success:
           "border-transparent bg-emerald-100 dark:bg-emerald-950/80",
       },
@@ -39,6 +45,8 @@ const badgeTextVariants = cva("text-xs font-semibold", {
       secondary: "text-zinc-900 dark:text-zinc-50",
       destructive: "text-white",
       outline: "text-zinc-900 dark:text-zinc-50",
+      ghost: "text-zinc-700 dark:text-zinc-300",
+      link: "text-zinc-900 underline dark:text-zinc-50",
       success: "text-emerald-700 dark:text-emerald-300",
     },
   },

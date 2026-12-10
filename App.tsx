@@ -96,7 +96,7 @@ function App() {
           </Text>
           <Badge variant="secondary" label="v1.0.0" />
           <Text class="text-xs text-zinc-400 dark:text-zinc-500">
-            50 components
+            64 components
           </Text>
         </View>
 
@@ -353,12 +353,12 @@ function App() {
         </Scroll>
       </View>
 
-      {/* Global Command Palette (searches all 50 components) */}
+      {/* Global Command Palette (searches all 64 components) */}
       <CommandDialog
         testID="demo-command"
         open={commandOpen}
         onOpenChange={(v) => commandOpen.set(v)}
-        placeholder="Search 50 components..."
+        placeholder="Search 64 components..."
         items={commandItems}
       />
 

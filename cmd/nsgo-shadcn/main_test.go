@@ -61,8 +61,8 @@ func TestInitAddDiffAndUpdate(t *testing.T) {
 }
 
 func TestAddAll50AndRegistrySync(t *testing.T) {
-	if len(catalog) != 50 {
-		t.Fatalf("expected 50 components in v1.0.0 catalog, got %d", len(catalog))
+	if len(catalog) != 64 {
+		t.Fatalf("expected 64 components in catalog, got %d", len(catalog))
 	}
 	tmp := t.TempDir()
 	if err := run([]string{"add", "--dir", tmp, "--all"}); err != nil {

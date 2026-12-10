@@ -1,4 +1,4 @@
-import { Scroll } from "nsgo";
+import { Scroll, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { cn } from "../lib/utils";
 
@@ -21,5 +21,20 @@ export function ScrollArea(props: ScrollAreaProps) {
     >
       {props.children}
     </Scroll>
+  );
+}
+
+export function ScrollBar(props: {
+  orientation?: "vertical" | "horizontal";
+  class?: string;
+}) {
+  return (
+    <View
+      class={cn(
+        props.orientation === "horizontal" ? "h-1.5 w-full" : "h-full w-1.5",
+        "rounded-full bg-zinc-200/70 dark:bg-zinc-800/70",
+        props.class,
+      )}
+    />
   );
 }

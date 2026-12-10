@@ -76,6 +76,20 @@ var catalog = []componentSpec{
 	{Name: "command", Category: "Overlays", Description: "Searchable ⌘K command palette dialog", Deps: []string{"kbd"}},
 	{Name: "dropdown-menu", Category: "Overlays", Description: "Action menu with shortcuts, checkables and separators", Deps: []string{"kbd"}},
 	{Name: "context-menu", Category: "Overlays", Description: "Long-press / trigger context menu with shortcuts", Deps: []string{"kbd", "dropdown-menu"}},
+	{Name: "button-group", Category: "Actions", Description: "Groups related buttons and text segments with shared borders"},
+	{Name: "spinner", Category: "Feedback", Description: "Minimal animated loading indicator"},
+	{Name: "sonner", Category: "Feedback", Description: "Sonner-compatible Toaster & toast API", Deps: []string{"toast"}},
+	{Name: "field", Category: "Forms", Description: "Composable form field layout with label, description, and error", Deps: []string{"label"}},
+	{Name: "input-group", Category: "Forms", Description: "Input container with inline addons and compact buttons", Deps: []string{"textarea"}},
+	{Name: "native-select", Category: "Forms", Description: "Lightweight native-backed select control", Deps: []string{"select"}},
+	{Name: "item", Category: "Display", Description: "Versatile list row with media, title, description, and actions"},
+	{Name: "navigation-menu", Category: "Navigation", Description: "Top-level navigation bar with expandable content panels"},
+	{Name: "direction", Category: "Layout", Description: "LTR / RTL layout direction context provider"},
+	{Name: "attachment", Category: "Chat", Description: "Compact file and media attachment chip"},
+	{Name: "bubble", Category: "Chat", Description: "Chat message bubble with 7 semantic variants"},
+	{Name: "marker", Category: "Chat", Description: "Timeline divider and status marker for message threads"},
+	{Name: "message", Category: "Chat", Description: "Structured conversation row with avatar, header, and footer"},
+	{Name: "message-scroller", Category: "Chat", Description: "Scrollable message viewport with jump-to-latest button"},
 }
 
 func main() {

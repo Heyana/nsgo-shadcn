@@ -1,3 +1,4 @@
+import type { JSX } from "nsgo";
 import { Scroll, signal, Text, View } from "nsgo";
 import { Input as BaseInput, Popover as BasePopover } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
@@ -135,5 +136,117 @@ export function Combobox(props: ComboboxProps) {
         </Scroll>
       </View>
     </BasePopover>
+  );
+}
+
+export function ComboboxTrigger(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View role="button" onPress={props.onPress} class={cn("flex-row items-center justify-between rounded-md border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function ComboboxValue(props: { value?: string; placeholder?: string; class?: string }) {
+  return (
+    <Text class={cn("text-sm", props.value ? "text-zinc-950 dark:text-zinc-50" : "text-zinc-400 dark:text-zinc-500", props.class)}>
+      {props.value || props.placeholder || "Select..."}
+    </Text>
+  );
+}
+
+export function ComboboxInput(props: { value?: MaybeAccessor<string>; placeholder?: string; onChange?: (v: string) => void; class?: string }) {
+  return (
+    <BaseInput
+      value={props.value !== undefined ? resolve(props.value) : ""}
+      placeholder={props.placeholder ?? "Search..."}
+      onChange={(e) => props.onChange?.(e.value)}
+      class={cn("h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50", props.class)}
+    />
+  );
+}
+
+export function ComboboxContent(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("w-full gap-1 rounded-lg border border-zinc-200 bg-white p-1 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function ComboboxList(props: { class?: string; children?: JSX.Element }) {
+  return <Scroll class={cn("max-h-60 gap-0.5", props.class)}>{props.children}</Scroll>;
+}
+
+export function ComboboxEmpty(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("items-center py-6", props.class)}>
+      <Text class="text-xs text-zinc-400">{props.children ?? props.text ?? "No results found."}</Text>
+    </View>
+  );
+}
+
+export function ComboboxGroup(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-0.5 py-1", props.class)}>{props.children}</View>;
+}
+
+export function ComboboxLabel(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400", props.class)}>{props.text}{props.children}</Text>;
+}
+
+export function ComboboxItem(props: { label?: string; selected?: boolean; onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View role="button" onPress={props.onPress} class={cn("flex-row items-center justify-between rounded-sm px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}>
+      <If when={Boolean(props.label)}>
+        <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+      </If>
+      {props.children}
+      <If when={Boolean(props.selected)}>
+        <Text class="text-xs text-zinc-900 dark:text-zinc-100">✓</Text>
+      </If>
+    </View>
+  );
+}
+
+export function ComboboxSeparator(props: { class?: string }) {
+  return <View class={cn("my-1 h-px w-full bg-zinc-200 dark:bg-zinc-800", props.class)} />;
+}
+
+export function ComboboxCollection(props: { children?: JSX.Element }) {
+  return <>{props.children}</>;
+}
+
+export function ComboboxChips(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("flex-row flex-wrap items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function ComboboxChip(props: { label?: string; onRemove?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("flex-row items-center gap-1 rounded bg-zinc-100 px-1.5 py-0.5 dark:bg-zinc-800", props.class)}>
+      <If when={Boolean(props.label)}>
+        <Text class="text-xs font-medium text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+      </If>
+      {props.children}
+      <If when={Boolean(props.onRemove)}>
+        <View role="button" onPress={props.onRemove} class="px-0.5">
+          <Text class="text-xs text-zinc-500">×</Text>
+        </View>
+      </If>
+    </View>
+  );
+}
+
+export function ComboboxChipsInput(props: { value?: MaybeAccessor<string>; placeholder?: string; onChange?: (v: string) => void; class?: string }) {
+  return (
+    <BaseInput
+      value={props.value !== undefined ? resolve(props.value) : ""}
+      placeholder={props.placeholder ?? "Add..."}
+      onChange={(e) => props.onChange?.(e.value)}
+      class={cn("h-6 min-w-16 flex-1 bg-transparent text-xs text-zinc-950 dark:text-zinc-50", props.class)}
+    />
   );
 }

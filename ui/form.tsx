@@ -102,3 +102,44 @@ export function FormField(props: FormFieldProps) {
     </View>
   );
 }
+
+export function Form(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-4", props.class)}>{props.children}</View>;
+}
+
+export function FormItem(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-1.5", props.class)}>{props.children}</View>;
+}
+
+export function FormLabel(props: { text?: string; required?: boolean; class?: string; children?: JSX.Element }) {
+  return (
+    <Label text={props.text} required={props.required} class={props.class}>
+      {props.children}
+    </Label>
+  );
+}
+
+export function FormControl(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full", props.class)}>{props.children}</View>;
+}
+
+export function FormDescription(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <Text class={cn("text-xs text-zinc-500 dark:text-zinc-400", props.class)}>
+      {props.text}
+      {props.children}
+    </Text>
+  );
+}
+
+export function FormMessage(props: { error?: MaybeAccessor<string | null>; class?: string; children?: JSX.Element }) {
+  const err = () => (props.error !== undefined ? resolve(props.error) : null);
+  return (
+    <If when={Boolean(err()) || Boolean(props.children)}>
+      <Text class={cn("text-xs font-medium text-red-600 dark:text-red-400", props.class)}>
+        {err() ?? ""}
+        {props.children}
+      </Text>
+    </If>
+  );
+}

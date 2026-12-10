@@ -1,9 +1,11 @@
 import { Text, View } from "nsgo";
+import type { JSX } from "nsgo";
 import { cn } from "../lib/utils";
 
 export interface KbdProps {
-  keys: string;
+  keys?: string;
   class?: string;
+  children?: JSX.Element;
 }
 
 export function Kbd(props: KbdProps) {
@@ -14,9 +16,20 @@ export function Kbd(props: KbdProps) {
         props.class,
       )}
     >
-      <Text class="font-mono text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
-        {props.keys}
-      </Text>
+      <If when={Boolean(props.keys)}>
+        <Text class="font-mono text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+          {props.keys}
+        </Text>
+      </If>
+      {props.children}
+    </View>
+  );
+}
+
+export function KbdGroup(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("flex-row items-center gap-1", props.class)}>
+      {props.children}
     </View>
   );
 }

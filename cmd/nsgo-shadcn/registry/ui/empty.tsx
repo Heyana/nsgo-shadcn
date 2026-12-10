@@ -1,3 +1,4 @@
+import { cva } from "../lib/utils";
 import { Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { cn } from "../lib/utils";
@@ -36,4 +37,42 @@ export function Empty(props: EmptyProps) {
       </If>
     </View>
   );
+}
+
+export type EmptyMediaVariant = "default" | "icon";
+
+const emptyMediaVariants = cva("items-center justify-center", {
+  variants: {
+    variant: {
+      default: "bg-transparent",
+      icon: "size-10 rounded-lg bg-zinc-100 dark:bg-zinc-900",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+});
+
+export function EmptyHeader(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("items-center gap-2", props.class)}>{props.children}</View>;
+}
+
+export function EmptyMedia(props: { variant?: EmptyMediaVariant; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn(emptyMediaVariants({ variant: props.variant ?? "default" }), props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function EmptyTitle(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("text-base font-semibold text-zinc-950 dark:text-zinc-50", props.class)}>{props.text}{props.children}</Text>;
+}
+
+export function EmptyDescription(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("text-center text-sm text-zinc-500 dark:text-zinc-400", props.class)}>{props.text}{props.children}</Text>;
+}
+
+export function EmptyContent(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full items-center gap-3 pt-2", props.class)}>{props.children}</View>;
 }

@@ -94,6 +94,59 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   Tooltip,
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTitle,
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  DirectionProvider,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+  Marker,
+  MarkerContent,
+  MarkerIcon,
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+  MessageHeader,
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerViewport,
+  NativeSelect,
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  Spinner,
   validators,
 } from "../ui";
 
@@ -116,6 +169,7 @@ export const CATEGORIES = [
   "Overlays",
   "Navigation",
   "Layout",
+  "Chat",
 ] as const;
 
 export function createDemos(onOpenCommand: () => void): ComponentDemo[] {
@@ -1353,6 +1407,303 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
               </View>
             }
           />
+        </View>
+      ),
+    },
+    {
+      id: "button-group",
+      name: "Button Group",
+      category: "Actions",
+      description: "Groups related buttons and text segments with shared borders.",
+      usage: `import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Button } from "./ui";`,
+      render: () => (
+        <ButtonGroup>
+          <Button variant="ghost" size="sm" label="Archive" />
+          <ButtonGroupSeparator />
+          <Button variant="ghost" size="sm" label="Report" />
+          <ButtonGroupSeparator />
+          <ButtonGroupText text="3 selected" />
+        </ButtonGroup>
+      ),
+    },
+    {
+      id: "spinner",
+      name: "Spinner",
+      category: "Feedback",
+      description: "Minimal animated loading indicator for buttons and async states.",
+      usage: `import { Spinner } from "./ui";`,
+      render: () => (
+        <View class="flex-row items-center gap-4">
+          <Spinner />
+          <Spinner class="size-6" />
+          <View class="flex-row items-center gap-2 rounded-md border border-zinc-200 px-3 py-1.5 dark:border-zinc-800">
+            <Spinner class="size-3.5" />
+            <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-300">Building bundle…</Text>
+          </View>
+        </View>
+      ),
+    },
+    {
+      id: "sonner",
+      name: "Sonner",
+      category: "Feedback",
+      description: "Opinionated toast stack compatible with shadcn/ui sonner Toaster & toast API.",
+      usage: `import { Toaster, toast } from "./ui/sonner";`,
+      render: () => (
+        <View class="flex-row items-center gap-2">
+          <Button
+            variant="outline"
+            label="Show Sonner Toast"
+            onPress={() =>
+              toast({
+                title: "Event has been created",
+                description: "Sunday, December 03, 2026 at 9:00 AM",
+                variant: "success",
+              })
+            }
+          />
+        </View>
+      ),
+    },
+    {
+      id: "field",
+      name: "Field",
+      category: "Forms",
+      description: "Composable form field layout with label, description, and error slots.",
+      usage: `import { Field, FieldGroup, FieldLabel, FieldDescription, Input } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-sm">
+          <FieldGroup>
+            <Field>
+              <FieldLabel text="Workspace Name" required />
+              <Input placeholder="nsgo-shadcn" />
+              <FieldDescription text="This will appear in your CLI config and team sidebar." />
+            </Field>
+          </FieldGroup>
+        </View>
+      ),
+    },
+    {
+      id: "input-group",
+      name: "Input Group",
+      category: "Forms",
+      description: "Input container with inline prefix/suffix addons and compact action buttons.",
+      usage: `import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupButton } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-sm">
+          <InputGroup>
+            <InputGroupAddon>
+              <InputGroupText text="https://" />
+            </InputGroupAddon>
+            <InputGroupInput placeholder="ui.shadcn.com" />
+            <InputGroupAddon>
+              <InputGroupButton size="xs" label="Copy" />
+            </InputGroupAddon>
+          </InputGroup>
+        </View>
+      ),
+    },
+    {
+      id: "native-select",
+      name: "Native Select",
+      category: "Forms",
+      description: "Lightweight select control backed by native NSGo popover selection.",
+      usage: `import { NativeSelect } from "./ui";`,
+      render: () => {
+        const val = signal("apple");
+        return (
+          <View class="w-60">
+            <NativeSelect
+              value={val}
+              onValueChange={(v) => val.set(v)}
+              options={[
+                { value: "apple", label: "Apple" },
+                { value: "banana", label: "Banana" },
+                { value: "blueberry", label: "Blueberry" },
+              ]}
+            />
+          </View>
+        );
+      },
+    },
+    {
+      id: "item",
+      name: "Item",
+      category: "Display",
+      description: "Versatile list row component with media, title, description, and trailing actions.",
+      usage: `import { ItemGroup, Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-md">
+          <ItemGroup>
+            <Item variant="outline">
+              <ItemMedia variant="icon">
+                <Text class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">NS</Text>
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle text="NSGo Shadcn v1.0" />
+                <ItemDescription text="64 zero-dependency native TSX components." />
+              </ItemContent>
+              <ItemActions>
+                <Button size="sm" variant="outline" label="Open" />
+              </ItemActions>
+            </Item>
+          </ItemGroup>
+        </View>
+      ),
+    },
+    {
+      id: "navigation-menu",
+      name: "Navigation Menu",
+      category: "Navigation",
+      description: "Top-level navigation bar with expandable content panels and links.",
+      usage: `import { NavigationMenu, NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-md">
+          <NavigationMenu defaultValue="getting-started">
+            <NavigationMenuList>
+              <NavigationMenuItem>
+                <NavigationMenuTrigger value="getting-started" label="Getting Started" />
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <NavigationMenuTrigger value="components" label="Components" />
+              </NavigationMenuItem>
+            </NavigationMenuList>
+            <NavigationMenuContent value="getting-started">
+              <NavigationMenuLink title="Introduction" description="Copy-into-app components for NSGo TSX." />
+              <NavigationMenuLink title="Installation" description="Run nsgo-shadcn init to configure tokens." />
+            </NavigationMenuContent>
+            <NavigationMenuContent value="components">
+              <NavigationMenuLink title="Overlays" description="Dialog, Sheet, Popover, Select, and Combobox." />
+            </NavigationMenuContent>
+          </NavigationMenu>
+        </View>
+      ),
+    },
+    {
+      id: "direction",
+      name: "Direction",
+      category: "Layout",
+      description: "Provides LTR / RTL layout direction context for localized interfaces.",
+      usage: `import { DirectionProvider } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-sm gap-2">
+          <DirectionProvider dir="ltr" class="w-full rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+            <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-300">LTR aligned content</Text>
+          </DirectionProvider>
+          <DirectionProvider dir="rtl" class="w-full rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+            <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-300">RTL aligned content</Text>
+          </DirectionProvider>
+        </View>
+      ),
+    },
+    {
+      id: "attachment",
+      name: "Attachment",
+      category: "Chat",
+      description: "Compact file and media attachment chip with metadata and remove actions.",
+      usage: `import { AttachmentGroup, Attachment, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions, AttachmentAction } from "./ui";`,
+      render: () => (
+        <AttachmentGroup>
+          <Attachment>
+            <AttachmentMedia variant="icon">
+              <Text class="text-xs font-semibold text-zinc-600 dark:text-zinc-300">PDF</Text>
+            </AttachmentMedia>
+            <AttachmentContent>
+              <AttachmentTitle text="architecture-spec.pdf" />
+              <AttachmentDescription text="1.4 MB" />
+            </AttachmentContent>
+            <AttachmentActions>
+              <AttachmentAction label="×" />
+            </AttachmentActions>
+          </Attachment>
+        </AttachmentGroup>
+      ),
+    },
+    {
+      id: "bubble",
+      name: "Bubble",
+      category: "Chat",
+      description: "Chat message bubble with 7 semantic variants and reaction slots.",
+      usage: `import { BubbleGroup, Bubble, BubbleContent } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-sm gap-2">
+          <BubbleGroup align="start">
+            <Bubble variant="secondary">
+              <BubbleContent text="Does nsgo-shadcn support 100% shadcn v4 exports?" />
+            </Bubble>
+          </BubbleGroup>
+          <BubbleGroup align="end">
+            <Bubble variant="default">
+              <BubbleContent inverted text="Yes — all 61 upstream components and 331 exports match!" />
+            </Bubble>
+          </BubbleGroup>
+        </View>
+      ),
+    },
+    {
+      id: "marker",
+      name: "Marker",
+      category: "Chat",
+      description: "Timeline divider and status marker for message threads.",
+      usage: `import { Marker, MarkerIcon, MarkerContent } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-sm gap-3">
+          <Marker variant="separator">
+            <MarkerContent text="Today" />
+          </Marker>
+          <Marker variant="border">
+            <MarkerIcon symbol="✦" />
+            <MarkerContent text="New messages below" />
+          </Marker>
+        </View>
+      ),
+    },
+    {
+      id: "message",
+      name: "Message",
+      category: "Chat",
+      description: "Structured conversation row with avatar, header, bubble content, and footer.",
+      usage: `import { MessageGroup, Message, MessageAvatar, MessageContent, MessageHeader, MessageFooter, Bubble, BubbleContent } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-md">
+          <MessageGroup>
+            <Message from="assistant">
+              <MessageAvatar initials="AI" />
+              <MessageContent>
+                <MessageHeader author="Gemini" time="15:02" />
+                <Bubble variant="secondary">
+                  <BubbleContent text="Diff report is 100% green across all 61 upstream components." />
+                </Bubble>
+                <MessageFooter text="Verified" />
+              </MessageContent>
+            </Message>
+          </MessageGroup>
+        </View>
+      ),
+    },
+    {
+      id: "message-scroller",
+      name: "Message Scroller",
+      category: "Chat",
+      description: "Scrollable message viewport with jump-to-latest control.",
+      usage: `import { MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton } from "./ui";`,
+      render: () => (
+        <View class="w-full max-w-md">
+          <MessageScroller>
+            <MessageScrollerViewport class="max-h-40">
+              <MessageScrollerContent>
+                <MessageScrollerItem>
+                  <Bubble variant="secondary"><BubbleContent text="Initializing NSGo TSX runtime…" /></Bubble>
+                </MessageScrollerItem>
+                <MessageScrollerItem>
+                  <Bubble variant="secondary"><BubbleContent text="Loaded 64 native shadcn components." /></Bubble>
+                </MessageScrollerItem>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <View class="border-t border-zinc-100 py-2 dark:border-zinc-900">
+              <MessageScrollerButton label="↓ Jump to latest" />
+            </View>
+          </MessageScroller>
         </View>
       ),
     },

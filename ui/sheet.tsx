@@ -1,9 +1,15 @@
-import { Text, View } from "nsgo";
+import { context, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Dialog as BaseDialog } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 export type SheetSide = "right" | "left" | "bottom";
+
+interface SheetContextValue {
+  setOpen: (open: boolean) => void;
+}
+
+const SheetCtx = context<SheetContextValue>({ setOpen: () => {} });
 
 export interface SheetProps {
   open: MaybeAccessor<boolean>;
@@ -23,19 +29,53 @@ export function Sheet(props: SheetProps) {
         : "self-end h-full w-80 max-w-full";
 
   return (
-    <BaseDialog
-      testID={props.testID}
-      backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
-      open={resolve(props.open)}
-      animation="slide"
-      closeOnBackdropPress
-      closeOnEscape
-      onOpenChange={(e) => props.onOpenChange?.(e.open)}
-      backdropClass="bg-black/50"
-      class={popupPosClass}
+    <SheetCtx.Provider value={{ setOpen: (v) => props.onOpenChange?.(v) }}>
+      <BaseDialog
+        testID={props.testID}
+        backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
+        open={resolve(props.open)}
+        animation="slide"
+        closeOnBackdropPress
+        closeOnEscape
+        onOpenChange={(e) => props.onOpenChange?.(e.open)}
+        backdropClass="bg-black/50"
+        class={popupPosClass}
+      >
+        {props.children}
+      </BaseDialog>
+    </SheetCtx.Provider>
+  );
+}
+
+export function SheetTrigger(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  const ctx = SheetCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(true);
+      }}
+      class={props.class}
     >
       {props.children}
-    </BaseDialog>
+    </View>
+  );
+}
+
+export function SheetClose(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  const ctx = SheetCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(false);
+      }}
+      class={props.class}
+    >
+      {props.children}
+    </View>
   );
 }
 

@@ -1,3 +1,4 @@
+import type { JSX } from "nsgo";
 import { signal, Text, View } from "nsgo";
 import { cn } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
@@ -67,4 +68,63 @@ export function BarChart(props: BarChartProps) {
       </View>
     </View>
   );
+}
+
+export interface ChartConfig {
+  [key: string]: {
+    label?: string;
+    color?: string;
+  };
+}
+
+export function ChartContainer(props: { config?: ChartConfig; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("w-full gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function ChartTooltip(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-1", props.class)}>{props.children}</View>;
+}
+
+export function ChartTooltipContent(props: { label?: string; value?: string | number; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      <If when={Boolean(props.label)}>
+        <Text class="text-xs font-medium text-zinc-950 dark:text-zinc-50">{props.label}</Text>
+      </If>
+      <If when={props.value !== undefined}>
+        <Text class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{String(props.value)}</Text>
+      </If>
+      {props.children}
+    </View>
+  );
+}
+
+export function ChartLegend(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-row flex-wrap items-center justify-center gap-4 pt-2", props.class)}>{props.children}</View>;
+}
+
+export function ChartLegendContent(props: { items?: Array<{ label: string; colorClass?: string }>; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("flex-row flex-wrap items-center gap-3", props.class)}>
+      <If when={Boolean(props.items)}>
+        <Each of={props.items ?? []} key={(item) => item.label}>
+          {(item) => (
+            <View class="flex-row items-center gap-1.5">
+              <View class={cn("size-2 rounded-xs", item().colorClass ?? "bg-zinc-900 dark:bg-zinc-100")} />
+              <Text class="text-xs text-zinc-600 dark:text-zinc-400">{item().label}</Text>
+            </View>
+          )}
+        </Each>
+      </If>
+      {props.children}
+    </View>
+  );
+}
+
+export function ChartStyle(_props: { id?: string; config?: ChartConfig }) {
+  return <View class="hidden" />;
 }

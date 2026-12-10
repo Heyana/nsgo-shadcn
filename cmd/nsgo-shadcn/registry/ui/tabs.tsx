@@ -1,15 +1,31 @@
 import { context, LayoutAnimation, signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
-import { cn, resolve, type MaybeAccessor } from "../lib/utils";
+import { cn, cva, resolve, type MaybeAccessor } from "../lib/utils";
+
+export type TabsListVariant = "default" | "line";
 
 interface TabsContextValue {
   value: () => string;
   setValue: (v: string) => void;
+  listVariant: () => TabsListVariant;
 }
 
 const TabsCtx = context<TabsContextValue>({
   value: () => "",
   setValue: () => {},
+  listVariant: () => "default",
+});
+
+const tabsListVariants = cva("flex-row items-center gap-1", {
+  variants: {
+    variant: {
+      default: "rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900",
+      line: "border-b border-zinc-200 bg-transparent p-0 dark:border-zinc-800",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
 });
 
 export interface TabsProps {
@@ -32,7 +48,7 @@ export function Tabs(props: TabsProps) {
   };
 
   return (
-    <TabsCtx.Provider value={{ value: getValue, setValue }}>
+    <TabsCtx.Provider value={{ value: getValue, setValue, listVariant: () => "default" }}>
       <View testID={props.testID} class={cn("gap-3", props.class)}>
         {props.children}
       </View>
@@ -40,16 +56,19 @@ export function Tabs(props: TabsProps) {
   );
 }
 
-export function TabsList(props: { class?: string; children?: JSX.Element }) {
+export function TabsList(props: {
+  variant?: TabsListVariant;
+  class?: string;
+  children?: JSX.Element;
+}) {
+  const parent = TabsCtx();
+  const variant = props.variant ?? "default";
   return (
-    <View
-      class={cn(
-        "flex-row items-center gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900",
-        props.class,
-      )}
-    >
-      {props.children}
-    </View>
+    <TabsCtx.Provider value={{ ...parent, listVariant: () => variant }}>
+      <View class={cn(tabsListVariants({ variant }), props.class)}>
+        {props.children}
+      </View>
+    </TabsCtx.Provider>
   );
 }
 
@@ -64,6 +83,7 @@ export interface TabsTriggerProps {
 export function TabsTrigger(props: TabsTriggerProps) {
   const ctx = TabsCtx();
   const active = () => ctx.value() === props.value;
+  const isLine = () => ctx.listVariant() === "line";
 
   return (
     <View
@@ -71,10 +91,14 @@ export function TabsTrigger(props: TabsTriggerProps) {
       role="tab"
       onPress={() => ctx.setValue(props.value)}
       class={cn(
-        "flex-1 items-center justify-center rounded-md px-3 py-1.5 transition-all duration-150 active:scale-[0.98]",
-        active()
-          ? "bg-white shadow-xs dark:bg-zinc-800"
-          : "bg-transparent hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40",
+        "flex-1 items-center justify-center px-3 py-1.5 transition-all duration-150 active:scale-[0.98]",
+        isLine()
+          ? active()
+            ? "border-b-2 border-zinc-950 dark:border-zinc-50"
+            : "border-b-2 border-transparent hover:border-zinc-300 dark:hover:border-zinc-700"
+          : active()
+            ? "rounded-md bg-white shadow-xs dark:bg-zinc-800"
+            : "rounded-md bg-transparent hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40",
         props.class,
       )}
     >

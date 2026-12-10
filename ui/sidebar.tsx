@@ -1,3 +1,6 @@
+import { context, signal } from "nsgo";
+import { Input as BaseInput } from "nsgo/base";
+import { cva } from "../lib/utils";
 import { LayoutAnimation, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
@@ -129,6 +132,206 @@ export function Sidebar(props: SidebarProps) {
           {props.footer}
         </View>
       </If>
+    </View>
+  );
+}
+
+export type SidebarMenuButtonVariant = "default" | "outline";
+export type SidebarMenuButtonSize = "default" | "sm" | "lg";
+
+const sidebarMenuButtonVariants = cva(
+  "flex-row items-center gap-2 rounded-md px-2 text-left transition-colors",
+  {
+    variants: {
+      variant: {
+        default: "hover:bg-zinc-100 dark:hover:bg-zinc-800",
+        outline: "border border-zinc-200 bg-white shadow-xs hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800",
+      },
+      size: {
+        default: "h-8 text-sm",
+        sm: "h-7 text-xs",
+        lg: "h-12 text-sm",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
+
+interface SidebarContextValue {
+  open: () => boolean;
+  toggle: () => void;
+}
+
+const SidebarCtx = context<SidebarContextValue>({
+  open: () => true,
+  toggle: () => {},
+});
+
+export function SidebarProvider(props: { defaultOpen?: boolean; class?: string; children?: JSX.Element }) {
+  const open = signal(props.defaultOpen ?? true);
+  return (
+    <SidebarCtx.Provider value={{ open, toggle: () => open.update((v) => !v) }}>
+      <View class={cn("flex-row w-full", props.class)}>{props.children}</View>
+    </SidebarCtx.Provider>
+  );
+}
+
+export function SidebarTrigger(props: { onPress?: () => void; class?: string }) {
+  const ctx = SidebarCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        ctx.toggle();
+        props.onPress?.();
+      }}
+      class={cn("size-7 items-center justify-center rounded-md border border-zinc-200 hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-800", props.class)}
+    >
+      <Text class="text-xs text-zinc-700 dark:text-zinc-300">☰</Text>
+    </View>
+  );
+}
+
+export function SidebarRail(props: { onPress?: () => void; class?: string }) {
+  const ctx = SidebarCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        ctx.toggle();
+        props.onPress?.();
+      }}
+      class={cn("w-1 bg-transparent hover:bg-zinc-200 dark:hover:bg-zinc-800", props.class)}
+    />
+  );
+}
+
+export function SidebarInset(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-1 bg-white dark:bg-zinc-950", props.class)}>{props.children}</View>;
+}
+
+export function SidebarInput(props: { value?: MaybeAccessor<string>; placeholder?: string; onChange?: (v: string) => void; class?: string }) {
+  return (
+    <BaseInput
+      value={props.value !== undefined ? resolve(props.value) : ""}
+      placeholder={props.placeholder ?? "Search..."}
+      onChange={(e) => props.onChange?.(e.value)}
+      class={cn("h-8 w-full rounded-md border border-zinc-200 bg-white px-2.5 text-xs text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50", props.class)}
+    />
+  );
+}
+
+export function SidebarHeader(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-2 p-2", props.class)}>{props.children}</View>;
+}
+
+export function SidebarFooter(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-2 p-2", props.class)}>{props.children}</View>;
+}
+
+export function SidebarSeparator(props: { class?: string }) {
+  return <View class={cn("mx-2 h-px bg-zinc-200 dark:bg-zinc-800", props.class)} />;
+}
+
+export function SidebarContent(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-1 gap-2 p-2", props.class)}>{props.children}</View>;
+}
+
+export function SidebarGroup(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-1 p-1", props.class)}>{props.children}</View>;
+}
+
+export function SidebarGroupLabel(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400", props.class)}>{props.text}{props.children}</Text>;
+}
+
+export function SidebarGroupAction(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return <View role="button" onPress={props.onPress} class={cn("size-6 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}>{props.children}</View>;
+}
+
+export function SidebarGroupContent(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-0.5", props.class)}>{props.children}</View>;
+}
+
+export function SidebarMenu(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-0.5", props.class)}>{props.children}</View>;
+}
+
+export function SidebarMenuItem(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-row items-center", props.class)}>{props.children}</View>;
+}
+
+export function SidebarMenuButton(props: {
+  variant?: SidebarMenuButtonVariant;
+  size?: SidebarMenuButtonSize;
+  isActive?: boolean;
+  label?: string;
+  onPress?: () => void;
+  class?: string;
+  children?: JSX.Element;
+}) {
+  return (
+    <View
+      role="button"
+      onPress={props.onPress}
+      class={cn(
+        "w-full",
+        sidebarMenuButtonVariants({ variant: props.variant ?? "default", size: props.size ?? "default" }),
+        props.isActive && "bg-zinc-100 font-medium dark:bg-zinc-800",
+        props.class,
+      )}
+    >
+      <If when={Boolean(props.label)}>
+        <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+      </If>
+      {props.children}
+    </View>
+  );
+}
+
+export function SidebarMenuAction(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return <View role="button" onPress={props.onPress} class={cn("ml-auto size-6 items-center justify-center rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700", props.class)}>{props.children}</View>;
+}
+
+export function SidebarMenuBadge(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("ml-auto rounded px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800", props.class)}>
+      <Text class="text-[11px] font-medium text-zinc-600 dark:text-zinc-300">{props.text}{props.children}</Text>
+    </View>
+  );
+}
+
+export function SidebarMenuSkeleton(props: { class?: string }) {
+  return (
+    <View class={cn("h-8 w-full flex-row items-center gap-2 px-2", props.class)}>
+      <View class="size-4 rounded bg-zinc-200 dark:bg-zinc-800" />
+      <View class="h-3 flex-1 rounded bg-zinc-200 dark:bg-zinc-800" />
+    </View>
+  );
+}
+
+export function SidebarMenuSub(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("ml-3.5 gap-0.5 border-l border-zinc-200 pl-2.5 dark:border-zinc-800", props.class)}>{props.children}</View>;
+}
+
+export function SidebarMenuSubItem(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full", props.class)}>{props.children}</View>;
+}
+
+export function SidebarMenuSubButton(props: { label?: string; isActive?: boolean; onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View
+      role="button"
+      onPress={props.onPress}
+      class={cn("h-7 flex-row items-center rounded-md px-2 hover:bg-zinc-100 dark:hover:bg-zinc-800", props.isActive && "bg-zinc-100 dark:bg-zinc-800", props.class)}
+    >
+      <If when={Boolean(props.label)}>
+        <Text class="text-xs text-zinc-700 dark:text-zinc-300">{props.label}</Text>
+      </If>
+      {props.children}
     </View>
   );
 }

@@ -31,3 +31,15 @@ export function HoverCard(props: HoverCardProps) {
     </BaseHoverCard>
   );
 }
+
+export function HoverCardTrigger(props: { class?: string; children?: JSX.Element }) {
+  return <View class={props.class}>{props.children}</View>;
+}
+
+export function HoverCardContent(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("w-64 rounded-xl border border-zinc-200 bg-white p-4 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}

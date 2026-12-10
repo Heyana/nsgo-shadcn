@@ -1,3 +1,5 @@
+import type { JSX } from "nsgo";
+import { cn } from "../lib/utils";
 import { Scroll, signal, Text, View } from "nsgo";
 import { Dialog as BaseDialog, Input as BaseInput } from "nsgo/base";
 import { resolve, type MaybeAccessor } from "../lib/utils";
@@ -98,4 +100,76 @@ export function CommandDialog(props: CommandDialogProps) {
       </View>
     </BaseDialog>
   );
+}
+
+export function Command(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function CommandInput(props: { value?: MaybeAccessor<string>; placeholder?: string; onChange?: (v: string) => void; class?: string }) {
+  return (
+    <View class="border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+      <BaseInput
+        value={props.value !== undefined ? resolve(props.value) : ""}
+        placeholder={props.placeholder ?? "Type a command or search..."}
+        onChange={(e) => props.onChange?.(e.value)}
+        class={cn("h-8 w-full bg-transparent text-sm text-zinc-950 dark:text-zinc-50", props.class)}
+      />
+    </View>
+  );
+}
+
+export function CommandList(props: { class?: string; children?: JSX.Element }) {
+  return <Scroll class={cn("max-h-72 p-1.5", props.class)}>{props.children}</Scroll>;
+}
+
+export function CommandEmpty(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("items-center py-6", props.class)}>
+      <Text class="text-sm text-zinc-500 dark:text-zinc-400">{props.children ?? props.text ?? "No results found."}</Text>
+    </View>
+  );
+}
+
+export function CommandGroup(props: { heading?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("gap-0.5 py-1", props.class)}>
+      <If when={Boolean(props.heading)}>
+        <Text class="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">{props.heading}</Text>
+      </If>
+      {props.children}
+    </View>
+  );
+}
+
+export function CommandItem(props: { label?: string; onSelect?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View
+      role="button"
+      onPress={props.onSelect}
+      class={cn("flex-row items-center justify-between rounded-md px-2.5 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}
+    >
+      <If when={Boolean(props.label)}>
+        <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+      </If>
+      {props.children}
+    </View>
+  );
+}
+
+export function CommandShortcut(props: { keys?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <Text class={cn("ml-auto font-mono text-xs text-zinc-400 dark:text-zinc-500", props.class)}>
+      {props.keys}
+      {props.children}
+    </Text>
+  );
+}
+
+export function CommandSeparator(props: { class?: string }) {
+  return <View class={cn("my-1 h-px w-full bg-zinc-200 dark:bg-zinc-800", props.class)} />;
 }

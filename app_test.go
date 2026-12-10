@@ -23,7 +23,7 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	app := nsgotest.Start(t, Root, nsgotest.Size(1200, 800))
 
 	// Default landing page is Button
-	has(t, app, "nsgo/ui", "v1.0.0", "50 components", "Button", "nsgo-shadcn add button")
+	has(t, app, "nsgo/ui", "v1.0.0", "64 components", "Button", "nsgo-shadcn add button")
 
 	// Interactive primary button on Preview canvas
 	app.Press("id:demo-button-primary")

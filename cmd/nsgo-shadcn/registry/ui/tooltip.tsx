@@ -1,3 +1,4 @@
+import { View } from "nsgo";
 import { Text } from "nsgo";
 import type { JSX } from "nsgo";
 import { Tooltip as BaseTooltip } from "nsgo/base";
@@ -28,5 +29,24 @@ export function Tooltip(props: TooltipProps) {
         {props.content}
       </Text>
     </BaseTooltip>
+  );
+}
+
+export function TooltipProvider(props: { children?: JSX.Element }) {
+  return <>{props.children}</>;
+}
+
+export function TooltipTrigger(props: { class?: string; children?: JSX.Element }) {
+  return <View class={props.class}>{props.children}</View>;
+}
+
+export function TooltipContent(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("rounded-md bg-zinc-900 px-2.5 py-1.5 shadow-md dark:bg-zinc-100", props.class)}>
+      <If when={Boolean(props.text)}>
+        <Text class="text-xs font-medium text-zinc-50 dark:text-zinc-900">{props.text}</Text>
+      </If>
+      {props.children}
+    </View>
   );
 }

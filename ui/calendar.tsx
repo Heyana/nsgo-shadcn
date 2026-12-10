@@ -1,4 +1,5 @@
 import { signal, Text, View } from "nsgo";
+import type { JSX } from "nsgo";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
@@ -8,6 +9,45 @@ export interface CalendarProps {
   onValueChange?: (isoDate: string) => void;
   class?: string;
   testID?: string;
+}
+
+export interface CalendarDayButtonProps {
+  day: number | string;
+  selected?: boolean;
+  disabled?: boolean;
+  onPress?: () => void;
+  class?: string;
+  testID?: string;
+  children?: JSX.Element;
+}
+
+export function CalendarDayButton(props: CalendarDayButtonProps) {
+  return (
+    <View
+      testID={props.testID}
+      role="button"
+      onPress={props.disabled ? undefined : props.onPress}
+      class={cn(
+        "h-8 items-center justify-center rounded-md transition-colors active:scale-95",
+        props.disabled && "opacity-40",
+        props.selected
+          ? currentTheme().primaryBg
+          : "hover:bg-zinc-100 dark:hover:bg-zinc-800",
+        props.class,
+      )}
+    >
+      <Text
+        class={cn(
+          "text-xs font-medium",
+          props.selected
+            ? currentTheme().primaryText
+            : "text-zinc-800 dark:text-zinc-200",
+        )}
+      >
+        {props.children ?? props.day}
+      </Text>
+    </View>
+  );
 }
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -114,32 +154,13 @@ export function Calendar(props: CalendarProps) {
         </Each>
         <Each of={cells()} key={(c) => c.key}>
           {(c) => (
-            <If
-              when={c().day > 0}
-              else={<View class="h-8" />}
-            >
-              <View
+            <If when={c().day > 0} else={<View class="h-8" />}>
+              <CalendarDayButton
                 testID={props.testID ? `${props.testID}-day-${c().day}` : undefined}
-                role="button"
+                day={c().day}
+                selected={selected() === c().iso}
                 onPress={() => props.onValueChange?.(c().iso)}
-                class={cn(
-                  "h-8 items-center justify-center rounded-md transition-colors active:scale-95",
-                  selected() === c().iso
-                    ? currentTheme().primaryBg
-                    : "hover:bg-zinc-100 dark:hover:bg-zinc-800",
-                )}
-              >
-                <Text
-                  class={cn(
-                    "text-xs font-medium",
-                    selected() === c().iso
-                      ? currentTheme().primaryText
-                      : "text-zinc-800 dark:text-zinc-200",
-                  )}
-                >
-                  {c().day}
-                </Text>
-              </View>
+              />
             </If>
           )}
         </Each>

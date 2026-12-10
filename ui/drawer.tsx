@@ -1,7 +1,13 @@
-import { safeAreaInsets, Text, View } from "nsgo";
+import { context, safeAreaInsets, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Dialog as BaseDialog } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
+
+interface DrawerContextValue {
+  setOpen: (open: boolean) => void;
+}
+
+const DrawerCtx = context<DrawerContextValue>({ setOpen: () => {} });
 
 export interface DrawerProps {
   open: MaybeAccessor<boolean>;
@@ -11,21 +17,64 @@ export interface DrawerProps {
 }
 
 export function Drawer(props: DrawerProps) {
+  const setOpen = (v: boolean) => props.onOpenChange?.(v);
   return (
-    <BaseDialog
-      testID={props.testID}
-      backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
-      open={resolve(props.open)}
-      animation="slide"
-      closeOnBackdropPress
-      closeOnEscape
-      closeOnSwipe
-      onOpenChange={(e) => props.onOpenChange?.(e.open)}
-      backdropClass="bg-black/50"
-      class="mt-auto w-full"
+    <DrawerCtx.Provider value={{ setOpen }}>
+      <BaseDialog
+        testID={props.testID}
+        backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
+        open={resolve(props.open)}
+        animation="slide"
+        closeOnBackdropPress
+        closeOnEscape
+        closeOnSwipe
+        onOpenChange={(e) => props.onOpenChange?.(e.open)}
+        backdropClass="bg-black/50"
+        class="mt-auto w-full"
+      >
+        {props.children}
+      </BaseDialog>
+    </DrawerCtx.Provider>
+  );
+}
+
+export function DrawerTrigger(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  const ctx = DrawerCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(true);
+      }}
+      class={props.class}
     >
       {props.children}
-    </BaseDialog>
+    </View>
+  );
+}
+
+export function DrawerPortal(props: { children?: JSX.Element }) {
+  return <>{props.children}</>;
+}
+
+export function DrawerOverlay(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("bg-black/50", props.class)}>{props.children}</View>;
+}
+
+export function DrawerClose(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  const ctx = DrawerCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(false);
+      }}
+      class={props.class}
+    >
+      {props.children}
+    </View>
   );
 }
 

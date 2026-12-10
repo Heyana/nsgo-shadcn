@@ -1,3 +1,4 @@
+import type { JSX } from "nsgo";
 import { Scroll, signal, Text, View } from "nsgo";
 import { Popover as BasePopover } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
@@ -103,5 +104,71 @@ export function Select(props: SelectProps) {
         </View>
       </Scroll>
     </BasePopover>
+  );
+}
+
+export function SelectTrigger(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View role="button" onPress={props.onPress} class={cn("h-9 flex-row items-center justify-between rounded-md border border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function SelectValue(props: { value?: string; placeholder?: string; class?: string }) {
+  return (
+    <Text class={cn("text-sm", props.value ? "text-zinc-950 dark:text-zinc-50" : "text-zinc-400 dark:text-zinc-500", props.class)}>
+      {props.value || props.placeholder || "Select an option"}
+    </Text>
+  );
+}
+
+export function SelectContent(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("min-w-44 gap-0.5 rounded-lg border border-zinc-200 bg-white p-1 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function SelectGroup(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-0.5 py-0.5", props.class)}>{props.children}</View>;
+}
+
+export function SelectLabel(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400", props.class)}>{props.text}{props.children}</Text>;
+}
+
+export function SelectItem(props: { label?: string; selected?: boolean; onSelect?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View role="button" onPress={props.onSelect} class={cn("flex-row items-center justify-between rounded-sm px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}>
+      <If when={Boolean(props.label)}>
+        <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+      </If>
+      {props.children}
+      <If when={Boolean(props.selected)}>
+        <Text class="text-xs text-zinc-900 dark:text-zinc-100">✓</Text>
+      </If>
+    </View>
+  );
+}
+
+export function SelectSeparator(props: { class?: string }) {
+  return <View class={cn("my-1 h-px w-full bg-zinc-200 dark:bg-zinc-800", props.class)} />;
+}
+
+export function SelectScrollUpButton(props: { class?: string }) {
+  return (
+    <View class={cn("items-center py-0.5", props.class)}>
+      <Text class="text-[10px] text-zinc-400">▲</Text>
+    </View>
+  );
+}
+
+export function SelectScrollDownButton(props: { class?: string }) {
+  return (
+    <View class={cn("items-center py-0.5", props.class)}>
+      <Text class="text-[10px] text-zinc-400">▼</Text>
+    </View>
   );
 }

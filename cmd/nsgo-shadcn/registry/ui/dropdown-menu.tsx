@@ -93,3 +93,98 @@ export function DropdownMenu(props: DropdownMenuProps) {
     </BaseMenu>
   );
 }
+
+export function DropdownMenuTrigger(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return <View role="button" onPress={props.onPress} class={props.class}>{props.children}</View>;
+}
+
+export function DropdownMenuPortal(props: { children?: JSX.Element }) {
+  return <>{props.children}</>;
+}
+
+export function DropdownMenuContent(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("min-w-44 gap-0.5 rounded-lg border border-zinc-200 bg-white p-1 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function DropdownMenuGroup(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-0.5", props.class)}>{props.children}</View>;
+}
+
+export function DropdownMenuLabel(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("px-2 py-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400", props.class)}>{props.text}{props.children}</Text>;
+}
+
+export function DropdownMenuItem(props: { label?: string; destructive?: boolean; onSelect?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View role="button" onPress={props.onSelect} class={cn("flex-row items-center justify-between rounded-sm px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}>
+      <If when={Boolean(props.label)}>
+        <Text class={cn("text-sm", props.destructive ? "text-red-600 dark:text-red-400" : "text-zinc-900 dark:text-zinc-100")}>{props.label}</Text>
+      </If>
+      {props.children}
+    </View>
+  );
+}
+
+export function DropdownMenuCheckboxItem(props: { label?: string; checked?: boolean; onCheckedChange?: (v: boolean) => void; class?: string; children?: JSX.Element }) {
+  return (
+    <DropdownMenuItem onSelect={() => props.onCheckedChange?.(!props.checked)} class={props.class}>
+      <View class="flex-row items-center gap-2">
+        <Text class="w-4 text-xs text-zinc-900 dark:text-zinc-100">{props.checked ? "✓" : ""}</Text>
+        <If when={Boolean(props.label)}>
+          <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+        </If>
+        {props.children}
+      </View>
+    </DropdownMenuItem>
+  );
+}
+
+export function DropdownMenuRadioGroup(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-0.5", props.class)}>{props.children}</View>;
+}
+
+export function DropdownMenuRadioItem(props: { label?: string; selected?: boolean; onSelect?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <DropdownMenuItem onSelect={props.onSelect} class={props.class}>
+      <View class="flex-row items-center gap-2">
+        <Text class="w-4 text-xs text-zinc-900 dark:text-zinc-100">{props.selected ? "●" : ""}</Text>
+        <If when={Boolean(props.label)}>
+          <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+        </If>
+        {props.children}
+      </View>
+    </DropdownMenuItem>
+  );
+}
+
+export function DropdownMenuSeparator(props: { class?: string }) {
+  return <View class={cn("my-1 h-px w-full bg-zinc-200 dark:bg-zinc-800", props.class)} />;
+}
+
+export function DropdownMenuShortcut(props: { keys?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("ml-auto font-mono text-xs text-zinc-400", props.class)}>{props.keys}{props.children}</Text>;
+}
+
+export function DropdownMenuSub(props: { children?: JSX.Element }) {
+  return <View class="gap-0.5">{props.children}</View>;
+}
+
+export function DropdownMenuSubTrigger(props: { label?: string; class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("flex-row items-center justify-between rounded-sm px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}>
+      <If when={Boolean(props.label)}>
+        <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+      </If>
+      {props.children}
+      <Text class="text-xs text-zinc-400">›</Text>
+    </View>
+  );
+}
+
+export function DropdownMenuSubContent(props: { class?: string; children?: JSX.Element }) {
+  return <DropdownMenuContent class={props.class}>{props.children}</DropdownMenuContent>;
+}

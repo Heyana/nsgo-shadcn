@@ -30,6 +30,14 @@ export function CardHeader(props: CardProps) {
   );
 }
 
+export function CardAction(props: CardProps) {
+  return (
+    <View testID={props.testID} class={cn("self-end flex-row items-center gap-2", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
 export function CardTitle(props: { class?: string; children?: JSX.Element; text?: string }) {
   return (
     <Text

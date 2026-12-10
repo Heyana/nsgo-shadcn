@@ -51,3 +51,31 @@ export function Popover(props: PopoverProps) {
     </BasePopover>
   );
 }
+
+export function PopoverTrigger(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return <View role="button" onPress={props.onPress} class={props.class}>{props.children}</View>;
+}
+
+export function PopoverAnchor(props: { class?: string; children?: JSX.Element }) {
+  return <View class={props.class}>{props.children}</View>;
+}
+
+export function PopoverContent(props: { class?: string; children?: JSX.Element }) {
+  return (
+    <View class={cn("w-72 gap-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+      {props.children}
+    </View>
+  );
+}
+
+export function PopoverHeader(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-1", props.class)}>{props.children}</View>;
+}
+
+export function PopoverTitle(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("text-sm font-semibold text-zinc-950 dark:text-zinc-50", props.class)}>{props.text}{props.children}</Text>;
+}
+
+export function PopoverDescription(props: { text?: string; class?: string; children?: JSX.Element }) {
+  return <Text class={cn("text-xs text-zinc-500 dark:text-zinc-400", props.class)}>{props.text}{props.children}</Text>;
+}

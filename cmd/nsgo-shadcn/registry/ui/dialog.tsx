@@ -1,7 +1,13 @@
-import { Text, View } from "nsgo";
+import { context, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Dialog as BaseDialog } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
+
+interface DialogContextValue {
+  setOpen: (open: boolean) => void;
+}
+
+const DialogCtx = context<DialogContextValue>({ setOpen: () => {} });
 
 export interface DialogProps {
   open: MaybeAccessor<boolean>;
@@ -13,20 +19,63 @@ export interface DialogProps {
 }
 
 export function Dialog(props: DialogProps) {
+  const setOpen = (v: boolean) => props.onOpenChange?.(v);
   return (
-    <BaseDialog
-      testID={props.testID}
-      backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
-      open={resolve(props.open)}
-      animation="fade"
-      closeOnBackdropPress={props.closeOnBackdropPress ?? true}
-      closeOnEscape={props.closeOnEscape ?? true}
-      onOpenChange={(e) => props.onOpenChange?.(e.open)}
-      backdropClass="bg-black/50"
-      class="mx-auto my-auto w-[440px] max-w-[92%]"
+    <DialogCtx.Provider value={{ setOpen }}>
+      <BaseDialog
+        testID={props.testID}
+        backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
+        open={resolve(props.open)}
+        animation="fade"
+        closeOnBackdropPress={props.closeOnBackdropPress ?? true}
+        closeOnEscape={props.closeOnEscape ?? true}
+        onOpenChange={(e) => props.onOpenChange?.(e.open)}
+        backdropClass="bg-black/50"
+        class="mx-auto my-auto w-[440px] max-w-[92%]"
+      >
+        {props.children}
+      </BaseDialog>
+    </DialogCtx.Provider>
+  );
+}
+
+export function DialogTrigger(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  const ctx = DialogCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(true);
+      }}
+      class={props.class}
     >
       {props.children}
-    </BaseDialog>
+    </View>
+  );
+}
+
+export function DialogPortal(props: { children?: JSX.Element }) {
+  return <>{props.children}</>;
+}
+
+export function DialogOverlay(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("bg-black/50", props.class)}>{props.children}</View>;
+}
+
+export function DialogClose(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  const ctx = DialogCtx();
+  return (
+    <View
+      role="button"
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(false);
+      }}
+      class={props.class}
+    >
+      {props.children}
+    </View>
   );
 }
 

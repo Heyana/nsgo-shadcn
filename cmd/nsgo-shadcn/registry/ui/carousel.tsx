@@ -72,3 +72,35 @@ export function Carousel(props: CarouselProps) {
     </View>
   );
 }
+
+export function CarouselContent(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-row gap-3 overflow-hidden", props.class)}>{props.children}</View>;
+}
+
+export function CarouselItem(props: { class?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full shrink-0", props.class)}>{props.children}</View>;
+}
+
+export function CarouselPrevious(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View
+      role="button"
+      onPress={props.onPress}
+      class={cn("size-8 items-center justify-center rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800", props.class)}
+    >
+      {props.children ?? <Text class="text-sm text-zinc-700 dark:text-zinc-200">‹</Text>}
+    </View>
+  );
+}
+
+export function CarouselNext(props: { onPress?: () => void; class?: string; children?: JSX.Element }) {
+  return (
+    <View
+      role="button"
+      onPress={props.onPress}
+      class={cn("size-8 items-center justify-center rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800", props.class)}
+    >
+      {props.children ?? <Text class="text-sm text-zinc-700 dark:text-zinc-200">›</Text>}
+    </View>
+  );
+}
