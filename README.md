@@ -1,91 +1,49 @@
 # nsgo-shadcn
 
-Composable, zero-dependency **shadcn/ui** components for **NSGo TSX** — built on `nsgo`, `nsgo/base`, and Tailwind CSS 4 with native platform views and **no Node.js runtime**.
+Production-ready, zero-dependency **shadcn/ui** component library (50 components) & copy-into-app CLI for **NSGo TSX** — built on `nsgo`, `nsgo/base`, and Tailwind CSS 4 with native platform views and **no Node.js runtime**.
 
-> Open Code for NSGo TSX: copy components directly into your project via `nsgo-shadcn add`, customize Tailwind classes freely, and ship native macOS, iOS, Android, Windows, Linux, and Web apps.
+## Highlights
 
-## Features
-
-- **40 Ready-to-Use Components**: `Button`, `Badge`, `Card`, `Input`, `Textarea`, `Label`, `Separator`, `Skeleton`, `Alert`, `Avatar`, `Kbd`, `Progress`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `Tabs`, `Accordion`, `Table`, `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `Tooltip`, `CommandDialog`, `Toast` / `Toaster`.
+- **50 Production Components** across Actions, Display, Data, Layout, Forms, Date, Navigation, Feedback, and Overlays — including `DataTable`, `Sidebar`, `ResizableSplit`, `Menubar`, `ContextMenu`, `Form` validation, `Drawer`, `Calendar`, `DatePicker`, `Combobox`, `CommandDialog`, `BarChart`, and `Carousel`.
 - **Zero Runtime Dependencies**: Custom Goja-safe `cn()` and `cva()` in `lib/utils.ts` — no `clsx`, `tailwind-merge`, or Node toolchain required.
-- **Native Signal Reactivity**: Designed for NSGo TSX's fine-grained signals (`MaybeAccessor<T>`, `classList`, `If`/`Each`, `LayoutAnimation.Presets.spring`).
-- **Live Theme Presets & Dark Mode**: 5 built-in presets (`zinc`, `slate`, `blue`, `emerald`, `rose`) with full `dark:` support.
-- **Copy-into-App CLI**: `nsgo-shadcn init` and `nsgo-shadcn add` resolve component dependencies automatically and update `ui/index.ts`.
+- **Full Open Code CLI**: `init`, `add`, `diff`, `update`, and `list` with automatic dependency resolution and `ui/index.ts` barrel generation.
+- **Native Signal Reactivity & Themes**: Built for NSGo TSX signals (`MaybeAccessor<T>`, `classList`, `LayoutAnimation.Presets.spring`), with 5 live accent presets (`zinc`, `slate`, `blue`, `emerald`, `rose`) and full Light/Dark mode.
 
 ## Install CLI
 
 ```sh
-go install github.com/Heyana/nsgo-shadcn/cmd/nsgo-shadcn@latest
-```
-
-Or from a local clone:
-
-```sh
-go install ./cmd/nsgo-shadcn
+go install github.com/Heyana/nsgo-shadcn/cmd/nsgo-shadcn@v1.0.0
 ```
 
 ## Quick Start
 
-Inside any NSGo TSX app:
-
 ```sh
+# Initialize core helpers & theme tokens in an NSGo TSX project
 nsgo-shadcn init
-nsgo-shadcn add button card input dialog toast
-# or install all 40 components at once:
+
+# Copy specific components (dependencies auto-resolved)
+nsgo-shadcn add button card data-table form dialog toast
+
+# Or copy all 50 components
 nsgo-shadcn add --all
-```
 
-Use components directly in `App.tsx`:
-
-```tsx
-import { mount, signal, View } from "nsgo";
-import { Button, Card, CardContent, CardHeader, CardTitle, toast, Toaster } from "./ui";
-
-function App() {
-  const count = signal(0);
-  return (
-    <View class="flex-1 items-center justify-center bg-zinc-50 p-6 dark:bg-zinc-950">
-      <Card class="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle text="Hello NSGo Shadcn" />
-        </CardHeader>
-        <CardContent class="gap-3">
-          <Button
-            label={() => `Pressed ${count()} times`}
-            onPress={() => {
-              count.update((n) => n + 1);
-              toast({ title: "Clicked!", variant: "success" });
-            }}
-          />
-        </CardContent>
-      </Card>
-      <Toaster />
-    </View>
-  );
-}
-
-mount(App);
+# Inspect local edits & upgrade cleanly
+nsgo-shadcn diff
+nsgo-shadcn update
 ```
 
 ## Development & Verification
 
 ```sh
-# Type-check Go + TSX
 go tool nsgo check
-
-# Run headless UI tests + CLI unit tests
 go tool nsgo test
 go test ./cmd/nsgo-shadcn/...
-
-# Run interactive showcase locally
 go tool nsgo dev
-
-# Build macOS & Web showcase packages
 go tool nsgo build -target macos_arm64
 go tool nsgo build -target web
 ```
 
-See [ROADMAP.md](ROADMAP.md) for upcoming components and milestones.
+See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## License
 

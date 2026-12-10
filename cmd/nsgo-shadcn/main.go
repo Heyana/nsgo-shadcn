@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bytes"
 	"embed"
 	"flag"
 	"fmt"
@@ -12,7 +13,7 @@ import (
 	"strings"
 )
 
-const version = "v0.2.0"
+const version = "v1.0.0"
 
 //go:embed registry/lib/*.ts registry/theme/*.ts registry/ui/*.tsx registry/ui/*.ts
 var registryFS embed.FS
@@ -26,45 +27,55 @@ type componentSpec struct {
 
 var catalog = []componentSpec{
 	{Name: "button", Category: "Actions", Description: "Interactive button with 6 shadcn variants and 4 sizes"},
+	{Name: "toggle", Category: "Actions", Description: "Two-state pressable toggle button"},
+	{Name: "toggle-group", Category: "Actions", Description: "Single or multi-select toggle button group"},
 	{Name: "badge", Category: "Display", Description: "Compact status badge with semantic variants"},
 	{Name: "card", Category: "Display", Description: "Composable Card, Header, Title, Description, Content, Footer"},
 	{Name: "avatar", Category: "Display", Description: "Circular avatar with image and fallback initials"},
 	{Name: "kbd", Category: "Display", Description: "Keyboard shortcut keycap indicator"},
+	{Name: "aspect-ratio", Category: "Display", Description: "Fixed aspect-ratio container for media & preview cards"},
+	{Name: "carousel", Category: "Display", Description: "Multi-slide showcase with indicators and spring motion"},
+	{Name: "chart", Category: "Data", Description: "Pure TSX theme-aware BarChart with interactive bars"},
+	{Name: "table", Category: "Data", Description: "Composable Table, Header, Body, Footer, Row, Head, Cell"},
+	{Name: "data-table", Category: "Data", Description: "Searchable, sortable, selectable, paginated DataTable", Deps: []string{"input", "checkbox", "pagination", "empty"}},
 	{Name: "separator", Category: "Layout", Description: "Horizontal or vertical hairline divider"},
+	{Name: "accordion", Category: "Layout", Description: "Collapsible single/multi accordion with spring animation"},
+	{Name: "collapsible", Category: "Layout", Description: "Expandable section with spring layout animation"},
+	{Name: "scroll-area", Category: "Layout", Description: "Styled scrollable container wrapping nsgo Scroll"},
+	{Name: "sidebar", Category: "Layout", Description: "Collapsible desktop/workspace sidebar navigation shell"},
+	{Name: "resizable", Category: "Layout", Description: "Interactive split-pane workspace container"},
 	{Name: "skeleton", Category: "Feedback", Description: "Loading placeholder block"},
 	{Name: "progress", Category: "Feedback", Description: "Reactive progress bar with smooth width transitions"},
 	{Name: "alert", Category: "Feedback", Description: "Inline callout banner with semantic variants"},
 	{Name: "toast", Category: "Feedback", Description: "Imperative toast() queue and Toaster overlay"},
+	{Name: "empty", Category: "Feedback", Description: "Structured empty state placeholder with action slot"},
 	{Name: "input", Category: "Forms", Description: "Styled text input wrapping nsgo/base Input"},
 	{Name: "textarea", Category: "Forms", Description: "Multiline text input wrapping nsgo/base Input"},
 	{Name: "label", Category: "Forms", Description: "Accessible form label with required indicator"},
+	{Name: "form", Category: "Forms", Description: "Signal-based createForm state, validators and FormField", Deps: []string{"label"}},
 	{Name: "switch", Category: "Forms", Description: "Tactile toggle switch with spring thumb transition"},
 	{Name: "checkbox", Category: "Forms", Description: "Accessible checkbox with checkmark indicator"},
 	{Name: "radio-group", Category: "Forms", Description: "Context-backed single-choice radio group"},
 	{Name: "select", Category: "Forms", Description: "Trigger and modal option picker with descriptions"},
+	{Name: "combobox", Category: "Forms", Description: "Searchable select picker with live filtering"},
+	{Name: "slider", Category: "Forms", Description: "Interactive range slider with tactile stops and controls"},
+	{Name: "input-otp", Category: "Forms", Description: "Segmented one-time passcode input"},
+	{Name: "calendar", Category: "Date", Description: "Zero-dependency interactive month calendar grid"},
+	{Name: "date-picker", Category: "Date", Description: "Date input trigger with floating Calendar dialog", Deps: []string{"calendar"}},
 	{Name: "tabs", Category: "Navigation", Description: "Context-backed reactive tabs with spring layout"},
-	{Name: "accordion", Category: "Layout", Description: "Collapsible single/multi accordion with spring animation"},
-	{Name: "table", Category: "Data", Description: "Composable Table, Header, Body, Footer, Row, Head, Cell"},
+	{Name: "breadcrumb", Category: "Navigation", Description: "Hierarchical breadcrumb trail with separators"},
+	{Name: "pagination", Category: "Navigation", Description: "Page navigation bar with prev/next controls"},
+	{Name: "menubar", Category: "Navigation", Description: "Desktop-style top menu bar with dropdown menus", Deps: []string{"dropdown-menu"}},
 	{Name: "dialog", Category: "Overlays", Description: "Modal dialog wrapping nsgo/base Dialog"},
 	{Name: "alert-dialog", Category: "Overlays", Description: "Confirmation modal + native AlertDialog helper", Deps: []string{"dialog", "button"}},
 	{Name: "sheet", Category: "Overlays", Description: "Slide-in side/bottom drawer wrapping nsgo/base Dialog"},
+	{Name: "drawer", Category: "Overlays", Description: "Mobile-first bottom drawer with drag handle & safe area"},
 	{Name: "popover", Category: "Overlays", Description: "Lightweight popover card overlay"},
-	{Name: "tooltip", Category: "Overlays", Description: "Compact press/hover hint tooltip"},
+	{Name: "tooltip", Category: "Overlays", Description: "Native floating hover tooltip wrapping nsgo/base Tooltip"},
+	{Name: "hover-card", Category: "Overlays", Description: "Floating rich preview card on hover via nsgo/base Tooltip"},
 	{Name: "command", Category: "Overlays", Description: "Searchable ⌘K command palette dialog", Deps: []string{"kbd"}},
 	{Name: "dropdown-menu", Category: "Overlays", Description: "Action menu with shortcuts, checkables and separators", Deps: []string{"kbd"}},
-	{Name: "combobox", Category: "Forms", Description: "Searchable select picker with live filtering"},
-	{Name: "slider", Category: "Forms", Description: "Interactive range slider with tactile stops and controls"},
-	{Name: "toggle", Category: "Actions", Description: "Two-state pressable toggle button"},
-	{Name: "toggle-group", Category: "Actions", Description: "Single or multi-select toggle button group"},
-	{Name: "input-otp", Category: "Forms", Description: "Segmented one-time passcode input"},
-	{Name: "breadcrumb", Category: "Navigation", Description: "Hierarchical breadcrumb trail with separators"},
-	{Name: "pagination", Category: "Navigation", Description: "Page navigation bar with prev/next controls"},
-	{Name: "hover-card", Category: "Overlays", Description: "Floating rich preview card on hover via nsgo/base Tooltip"},
-	{Name: "collapsible", Category: "Layout", Description: "Expandable section with spring layout animation"},
-	{Name: "scroll-area", Category: "Layout", Description: "Styled scrollable container wrapping nsgo Scroll"},
-	{Name: "calendar", Category: "Date", Description: "Zero-dependency interactive month calendar grid"},
-	{Name: "date-picker", Category: "Date", Description: "Date input trigger with floating Calendar dialog", Deps: []string{"calendar"}},
-	{Name: "empty", Category: "Feedback", Description: "Structured empty state placeholder with action slot"},
+	{Name: "context-menu", Category: "Overlays", Description: "Long-press / trigger context menu with shortcuts", Deps: []string{"kbd", "dropdown-menu"}},
 }
 
 func main() {
@@ -84,6 +95,10 @@ func run(args []string) error {
 		return runInit(args[1:])
 	case "add":
 		return runAdd(args[1:])
+	case "diff":
+		return runDiff(args[1:])
+	case "update":
+		return runUpdate(args[1:])
 	case "list", "ls":
 		return runList()
 	case "version", "-v", "--version":
@@ -98,14 +113,16 @@ func run(args []string) error {
 }
 
 func printUsage() {
-	fmt.Printf(`nsgo-shadcn %s — Copy-into-app shadcn/ui components for NSGo TSX
+	fmt.Printf(`nsgo-shadcn %s — Copy-into-app shadcn/ui components for NSGo TSX (%d components)
 
 Usage:
   nsgo-shadcn init [--dir .] [--overwrite]
   nsgo-shadcn add <component...> [--all] [--dir .] [--overwrite]
+  nsgo-shadcn diff [--dir .]
+  nsgo-shadcn update [--dir .]
   nsgo-shadcn list
   nsgo-shadcn version
-`, version)
+`, version, len(catalog))
 }
 
 func runList() error {
@@ -115,7 +132,7 @@ func runList() error {
 		if len(c.Deps) > 0 {
 			depNote = fmt.Sprintf(" [deps: %s]", strings.Join(c.Deps, ", "))
 		}
-		fmt.Printf("  %-14s %-11s %s%s\n", c.Name, "["+c.Category+"]", c.Description, depNote)
+		fmt.Printf("  %-14s %-12s %s%s\n", c.Name, "["+c.Category+"]", c.Description, depNote)
 	}
 	return nil
 }
@@ -135,7 +152,7 @@ func runInit(args []string) error {
 		return err
 	}
 
-	fmt.Printf("Initialized nsgo-shadcn in %s\n", *dir)
+	fmt.Printf("Initialized nsgo-shadcn %s in %s\n", version, *dir)
 	fmt.Println("  + lib/utils.ts")
 	fmt.Println("  + theme/tokens.ts")
 	fmt.Println("  + ui/")
@@ -168,7 +185,6 @@ func runAdd(args []string) error {
 		return err
 	}
 
-	// Ensure core helpers exist (never clobber unless --overwrite)
 	if err := copyCoreFiles(*dir, *overwrite); err != nil {
 		return err
 	}
@@ -196,6 +212,87 @@ func runAdd(args []string) error {
 		return err
 	}
 	fmt.Printf("  ✓ updated ui/index.ts (%d component(s) added)\n", len(resolved))
+	return nil
+}
+
+func runDiff(args []string) error {
+	fsFlags := flag.NewFlagSet("diff", flag.ContinueOnError)
+	dir := fsFlags.String("dir", ".", "target NSGo TSX project directory")
+	if err := fsFlags.Parse(args); err != nil {
+		return err
+	}
+
+	checked := 0
+	modified := 0
+	checkFile := func(regPath, relPath string) error {
+		localPath := filepath.Join(*dir, relPath)
+		localData, err := os.ReadFile(localPath)
+		if os.IsNotExist(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		regData, err := fs.ReadFile(registryFS, regPath)
+		if err != nil {
+			return err
+		}
+		checked++
+		if bytes.Equal(localData, regData) {
+			fmt.Printf("  ✓ %s (up to date)\n", relPath)
+		} else {
+			modified++
+			fmt.Printf("  ~ %s (modified locally vs %s)\n", relPath, version)
+		}
+		return nil
+	}
+
+	if err := checkFile("registry/lib/utils.ts", "lib/utils.ts"); err != nil {
+		return err
+	}
+	if err := checkFile("registry/theme/tokens.ts", "theme/tokens.ts"); err != nil {
+		return err
+	}
+	for _, c := range catalog {
+		if err := checkFile("registry/ui/"+c.Name+".tsx", "ui/"+c.Name+".tsx"); err != nil {
+			return err
+		}
+	}
+	fmt.Printf("\nChecked %d installed file(s): %d modified, %d identical.\n", checked, modified, checked-modified)
+	return nil
+}
+
+func runUpdate(args []string) error {
+	fsFlags := flag.NewFlagSet("update", flag.ContinueOnError)
+	dir := fsFlags.String("dir", ".", "target NSGo TSX project directory")
+	if err := fsFlags.Parse(args); err != nil {
+		return err
+	}
+
+	var installed []string
+	for _, c := range catalog {
+		if _, err := os.Stat(filepath.Join(*dir, "ui", c.Name+".tsx")); err == nil {
+			installed = append(installed, c.Name)
+		}
+	}
+	if len(installed) == 0 {
+		fmt.Printf("No nsgo-shadcn components installed in %s (run 'nsgo-shadcn add ...').\n", *dir)
+		return nil
+	}
+	if err := copyCoreFiles(*dir, true); err != nil {
+		return err
+	}
+	uiDir := filepath.Join(*dir, "ui")
+	for _, name := range installed {
+		if _, err := copyEmbeddedFile("registry/ui/"+name+".tsx", filepath.Join(uiDir, name+".tsx"), true); err != nil {
+			return err
+		}
+		fmt.Printf("  ↑ ui/%s.tsx (updated to %s)\n", name, version)
+	}
+	if err := writeBarrelIndex(uiDir); err != nil {
+		return err
+	}
+	fmt.Printf("  ✓ updated %d component(s) to %s\n", len(installed), version)
 	return nil
 }
 

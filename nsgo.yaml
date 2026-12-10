@@ -1,6 +1,6 @@
 name: NSGo Shadcn
 id: dev.heyana.nsgo.shadcn
-version: 0.2.0
+version: 1.0.0
 
 dev:
   target: native
