@@ -23,7 +23,7 @@ export function Dialog(props: DialogProps) {
       closeOnEscape={props.closeOnEscape ?? true}
       onOpenChange={(e) => props.onOpenChange?.(e.open)}
       backdropClass="bg-black/50"
-      class="self-center my-auto w-[440px] max-w-[92%]"
+      class="mx-auto my-auto w-[440px] max-w-[92%]"
     >
       {props.children}
     </BaseDialog>

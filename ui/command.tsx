@@ -44,7 +44,7 @@ export function CommandDialog(props: CommandDialogProps) {
         props.onOpenChange?.(e.open);
       }}
       backdropClass="bg-black/45"
-      class="self-center mt-20 w-[480px] max-w-[92%]"
+      class="mx-auto mt-20 w-[480px] max-w-[92%]"
     >
       <View class="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
         <View class="border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
