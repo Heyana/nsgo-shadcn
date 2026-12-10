@@ -1,0 +1,19 @@
+// Command nsgo-shadcn runs the NSGo Shadcn TSX component showcase.
+package main
+
+import (
+	"embed"
+
+	"github.com/nsgo-dev/nsgo"
+	"github.com/nsgo-dev/nsgo-tsx/compiler"
+)
+
+//go:embed App.tsx nsgo.yaml lib/*.ts theme/*.ts ui/*.tsx ui/*.ts
+var src embed.FS
+
+// Root is the showcase app mounted from App.tsx.
+var Root = compiler.App(src, "App.tsx")
+
+func main() {
+	nsgo.Run(Root, nsgo.WindowSize(1120, 780))
+}
