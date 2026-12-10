@@ -21,7 +21,13 @@ import {
   Avatar,
   AvatarFallback,
   Badge,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
+  Calendar,
   Card,
   CardContent,
   CardDescription,
@@ -29,20 +35,31 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Combobox,
   CommandDialog,
+  DatePicker,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DropdownMenu,
+  Empty,
+  HoverCard,
   Input,
+  InputOTP,
   Kbd,
   Label,
+  Pagination,
   Popover,
   Progress,
   RadioGroup,
   RadioGroupItem,
+  ScrollArea,
   Select,
   Separator,
   Sheet,
@@ -52,6 +69,7 @@ import {
   SheetHeader,
   SheetTitle,
   Skeleton,
+  Slider,
   Switch,
   Table,
   TableBody,
@@ -67,6 +85,9 @@ import {
   Textarea,
   toast,
   Toaster,
+  Toggle,
+  ToggleGroup,
+  ToggleGroupItem,
   Tooltip,
 } from "./ui";
 
@@ -78,6 +99,14 @@ const FRAMEWORKS = [
   { value: "mixed", label: "Mixed Go + TSX", description: "Go services + TSX interface" },
 ];
 
+const TARGET_PLATFORMS = [
+  { value: "macos", label: "macOS (AppKit)", description: "Native Apple Silicon desktop" },
+  { value: "ios", label: "iOS (UIKit)", description: "iPhone & iPad native views" },
+  { value: "android", label: "Android (View)", description: "Native Android APK" },
+  { value: "windows", label: "Windows (Direct2D)", description: "Native Windows desktop" },
+  { value: "web", label: "Web (WASM)", description: "Browser bundle via WebAssembly" },
+];
+
 const INVOICES = [
   { id: "INV-001", status: "Paid", method: "Credit Card", amount: "$250.00" },
   { id: "INV-002", status: "Pending", method: "Bank Transfer", amount: "$150.00" },
@@ -85,11 +114,20 @@ const INVOICES = [
   { id: "INV-004", status: "Unpaid", method: "Wire", amount: "$450.00" },
 ];
 
+const CHANGELOG_ITEMS = [
+  "v0.2.0 — Added 14 new components (40 total)",
+  "Calendar & DatePicker with zero external deps",
+  "Combobox with live filtering & backdrop dismiss",
+  "DropdownMenu with shortcuts & checkable items",
+  "Slider, Toggle, ToggleGroup & InputOTP",
+  "Breadcrumb, Pagination, HoverCard, Collapsible, ScrollArea, Empty",
+];
+
 function App() {
   const isDark = () => colorScheme() === "dark";
   const insets = safeAreaInsets();
 
-  // Interactive demo state
+  // Interactive demo state (v0.1.0)
   const pressCount = signal(0);
   const projectName = signal("nsgo-shadcn");
   const bio = signal("Composable, zero-dependency shadcn/ui components for NSGo TSX.");
@@ -98,6 +136,16 @@ function App() {
   const deployPlan = signal("pro");
   const framework = signal("nsgo-tsx");
   const progressVal = signal(68);
+
+  // Interactive demo state (v0.2.0)
+  const targetPlatform = signal("macos");
+  const volume = signal(55);
+  const boldOn = signal(true);
+  const alignMode = signal<string | string[]>("left");
+  const otpCode = signal("2026");
+  const currentPage = signal(2);
+  const selectedDate = signal("2026-12-10");
+  const showStatusBar = signal(true);
 
   // Overlays state
   const dialogOpen = signal(false);
@@ -145,6 +193,34 @@ function App() {
     },
   ];
 
+  const menuItems = () => [
+    {
+      id: "profile",
+      label: "Profile",
+      shortcut: "⇧⌘P",
+      onSelect: () => dialogOpen.set(true),
+    },
+    {
+      id: "statusbar",
+      label: "Show Status Bar",
+      checked: showStatusBar(),
+      onSelect: () => showStatusBar.update((v) => !v),
+    },
+    { id: "sep-1", separator: true },
+    {
+      id: "sheet",
+      label: "Inspector Sheet",
+      shortcut: "⌘I",
+      onSelect: () => sheetOpen.set(true),
+    },
+    {
+      id: "reset",
+      label: "Reset Demo",
+      destructive: true,
+      onSelect: () => alertOpen.set(true),
+    },
+  ];
+
   return (
     <View class="relative flex-1 bg-zinc-50 dark:bg-zinc-950">
       <Scroll class="flex-1">
@@ -156,9 +232,9 @@ function App() {
           <View class="flex-row flex-wrap items-center justify-between gap-4">
             <View class="gap-1">
               <View class="flex-row items-center gap-2">
-                <Badge label="v0.1.0" />
+                <Badge label="v0.2.0" />
                 <Badge variant="outline" label="NSGo TSX" />
-                <Badge variant="success" label="26 Components" />
+                <Badge variant="success" label="40 Components" />
               </View>
               <Text class="text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
                 nsgo-shadcn
@@ -192,42 +268,53 @@ function App() {
 
           {/* Theme Preset Switcher */}
           <Card class="flex-row flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-              <View class="flex-row items-center gap-2">
-                <Text class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Theme Accent
-                </Text>
-                <Each of={THEME_LIST} key={(id) => id}>
-                  {(id) => {
-                    const preset = THEME_PRESETS[id()];
-                    const selected = () => activeThemePreset() === id();
-                    return (
-                      <View
-                        testID={`theme-${id()}`}
-                        onPress={() => activeThemePreset.set(id())}
-                        class="flex-row items-center gap-1.5 rounded-md border px-2.5 py-1 transition-all active:scale-95"
-                        classList={{
-                          "border-zinc-900 bg-zinc-100 dark:border-zinc-100 dark:bg-zinc-800": selected(),
-                          "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950": !selected(),
-                        }}
-                      >
-                        <View class={`size-2.5 rounded-full ${preset.accentDot}`} />
-                        <Text class="text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                          {preset.label}
-                        </Text>
-                      </View>
-                    );
-                  }}
-                </Each>
-              </View>
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Text class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Theme Accent
+              </Text>
+              <Each of={THEME_LIST} key={(id) => id}>
+                {(id) => {
+                  const preset = THEME_PRESETS[id()];
+                  const selected = () => activeThemePreset() === id();
+                  return (
+                    <View
+                      testID={`theme-${id()}`}
+                      onPress={() => activeThemePreset.set(id())}
+                      class="flex-row items-center gap-1.5 rounded-md border px-2.5 py-1 transition-all active:scale-95"
+                      classList={{
+                        "border-zinc-900 bg-zinc-100 dark:border-zinc-100 dark:bg-zinc-800": selected(),
+                        "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950": !selected(),
+                      }}
+                    >
+                      <View class={`size-2.5 rounded-full ${preset.accentDot}`} />
+                      <Text class="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                        {preset.label}
+                      </Text>
+                    </View>
+                  );
+                }}
+              </Each>
+            </View>
 
-              <View class="flex-row items-center gap-2">
-                <Avatar size="sm">
-                  <AvatarFallback text="NS" />
-                </Avatar>
-                <Tooltip content="Zero Node runtime dependencies">
-                  <Badge variant="secondary" label="Goja Ready" />
-                </Tooltip>
-              </View>
+            <View class="flex-row items-center gap-2">
+              <HoverCard
+                trigger={
+                  <Avatar size="sm">
+                    <AvatarFallback text="NS" />
+                  </Avatar>
+                }
+              >
+                <Text class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                  @nsgo-shadcn
+                </Text>
+                <Text class="text-xs text-zinc-500 dark:text-zinc-400">
+                  40 zero-dependency TSX components rendered with native platform views.
+                </Text>
+              </HoverCard>
+              <Tooltip content="Zero Node runtime dependencies">
+                <Badge variant="secondary" label="Goja Ready" />
+              </Tooltip>
+            </View>
           </Card>
 
           {/* Main Tabbed Showcase */}
@@ -236,6 +323,7 @@ function App() {
               <TabsTrigger testID="tab-components" value="components" label="Components" />
               <TabsTrigger testID="tab-forms" value="forms" label="Forms &amp; Controls" />
               <TabsTrigger testID="tab-overlays" value="overlays" label="Overlays &amp; Data" />
+              <TabsTrigger testID="tab-v2" value="v2" label="v0.2.0 New" />
             </TabsList>
 
             {/* Tab 1: Core Components */}
@@ -451,7 +539,7 @@ function App() {
                 <Card>
                   <CardHeader>
                     <CardTitle text="Overlays &amp; Feedback" />
-                    <CardDescription text="Dialog, AlertDialog, Sheet, Popover, Command Palette and Toaster." />
+                    <CardDescription text="Dialog, AlertDialog, Sheet, Popover, DropdownMenu and Toaster." />
                   </CardHeader>
                   <CardContent class="flex-row flex-wrap gap-2">
                     <Button
@@ -477,6 +565,12 @@ function App() {
                       variant="outline"
                       label="Open Popover"
                       onPress={() => popoverOpen.set(true)}
+                    />
+                    <DropdownMenu
+                      testID="demo-dropdown"
+                      label="Workspace Actions"
+                      trigger={<Button variant="outline" label="Dropdown Menu ▾" />}
+                      items={menuItems()}
                     />
                     <Button
                       testID="trigger-toast-btn"
@@ -536,6 +630,172 @@ function App() {
                 </Card>
               </View>
             </TabsContent>
+
+            {/* Tab 4: v0.2.0 New Components */}
+            <TabsContent value="v2">
+              <View class="gap-4">
+                {/* Breadcrumb & Pagination */}
+                <Card>
+                  <CardContent class="flex-row flex-wrap items-center justify-between gap-4 py-4">
+                    <Breadcrumb testID="demo-breadcrumb">
+                      <BreadcrumbItem>
+                        <BreadcrumbLink label="Docs" onPress={() => toast({ title: "Navigated to Docs" })} />
+                      </BreadcrumbItem>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbLink label="Components" onPress={() => toast({ title: "Navigated to Components" })} />
+                      </BreadcrumbItem>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbPage label="v0.2.0" />
+                      </BreadcrumbItem>
+                    </Breadcrumb>
+
+                    <View class="flex-row items-center gap-3">
+                      <Text testID="page-indicator" class="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                        Page {currentPage()} / 5
+                      </Text>
+                      <Pagination
+                        testID="demo-pagination"
+                        page={currentPage}
+                        totalPages={5}
+                        onPageChange={(p) => currentPage.set(p)}
+                      />
+                    </View>
+                  </CardContent>
+                </Card>
+
+                <View class="gap-4 md:flex-row">
+                  {/* Combobox, Slider, Toggle, ToggleGroup, InputOTP */}
+                  <Card class="md:flex-1">
+                    <CardHeader>
+                      <CardTitle text="Inputs, Combobox &amp; Toggles" />
+                      <CardDescription text="Combobox, Slider, Toggle, ToggleGroup and InputOTP." />
+                    </CardHeader>
+                    <CardContent class="gap-4">
+                      <View class="gap-1.5">
+                        <Label text="Target Platform (Combobox)" />
+                        <Combobox
+                          testID="demo-combobox"
+                          value={targetPlatform}
+                          onValueChange={(v) => targetPlatform.set(v)}
+                          options={TARGET_PLATFORMS}
+                          searchPlaceholder="Filter platforms..."
+                        />
+                      </View>
+
+                      <View class="gap-1.5">
+                        <View class="flex-row items-center justify-between">
+                          <Label text="Audio Volume (Slider)" />
+                          <Text testID="slider-val" class="font-mono text-xs text-zinc-600 dark:text-zinc-300">
+                            {volume()}%
+                          </Text>
+                        </View>
+                        <Slider
+                          testID="demo-slider"
+                          value={volume}
+                          onValueChange={(v) => volume.set(v)}
+                        />
+                      </View>
+
+                      <View class="flex-row flex-wrap items-center gap-3">
+                        <Toggle
+                          testID="demo-toggle"
+                          variant="outline"
+                          pressed={boldOn}
+                          onPressedChange={(v) => boldOn.set(v)}
+                          label={boldOn() ? "Bold: ON" : "Bold: OFF"}
+                        />
+                        <ToggleGroup
+                          testID="demo-toggle-group"
+                          value={alignMode}
+                          onValueChange={(v) => alignMode.set(v)}
+                        >
+                          <ToggleGroupItem testID="align-left" value="left" label="Left" />
+                          <ToggleGroupItem testID="align-center" value="center" label="Center" />
+                          <ToggleGroupItem testID="align-right" value="right" label="Right" />
+                        </ToggleGroup>
+                      </View>
+
+                      <Separator />
+
+                      <View class="gap-1.5">
+                        <Label text="One-Time Passcode (InputOTP)" />
+                        <InputOTP
+                          testID="demo-otp"
+                          value={otpCode}
+                          onChange={(v) => otpCode.set(v)}
+                        />
+                      </View>
+                    </CardContent>
+                  </Card>
+
+                  {/* Calendar, DatePicker, Collapsible, ScrollArea, Empty */}
+                  <Card class="md:flex-1">
+                    <CardHeader>
+                      <CardTitle text="Calendar, DatePicker &amp; Containers" />
+                      <CardDescription text="Zero-dep Calendar, DatePicker, Collapsible, ScrollArea and Empty." />
+                    </CardHeader>
+                    <CardContent class="gap-4">
+                      <View class="gap-1.5">
+                        <Label text="Release Date (DatePicker)" />
+                        <DatePicker
+                          testID="demo-datepicker"
+                          value={selectedDate}
+                          onValueChange={(d) => selectedDate.set(d)}
+                        />
+                      </View>
+
+                      <View class="items-center">
+                        <Calendar
+                          testID="demo-calendar"
+                          value={selectedDate}
+                          onValueChange={(d) => selectedDate.set(d)}
+                        />
+                      </View>
+
+                      <Collapsible testID="demo-collapsible">
+                        <CollapsibleTrigger testID="collapsible-btn">
+                          <Button variant="outline" size="sm" label="Toggle v0.2.0 Changelog ▾" />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <ScrollArea class="h-28 p-3">
+                            <View class="gap-1.5">
+                              <Each of={CHANGELOG_ITEMS} key={(line) => line}>
+                                {(line) => (
+                                  <Text class="text-xs text-zinc-600 dark:text-zinc-300">
+                                    • {line()}
+                                  </Text>
+                                )}
+                              </Each>
+                            </View>
+                          </ScrollArea>
+                        </CollapsibleContent>
+                      </Collapsible>
+
+                      <Empty
+                        testID="demo-empty"
+                        icon="✦"
+                        title="No custom registries yet"
+                        description="Add team-specific TSX components with nsgo-shadcn add."
+                      >
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          label="Copy CLI command"
+                          onPress={() =>
+                            toast({
+                              title: "CLI Ready",
+                              description: "nsgo-shadcn add combobox calendar date-picker",
+                            })
+                          }
+                        />
+                      </Empty>
+                    </CardContent>
+                  </Card>
+                </View>
+              </View>
+            </TabsContent>
           </Tabs>
         </View>
       </Scroll>
@@ -588,7 +848,7 @@ function App() {
           </SheetHeader>
           <View class="flex-1 gap-3">
             <Text class="font-mono text-xs text-zinc-600 dark:text-zinc-300">
-              nsgo-shadcn init{"\n"}nsgo-shadcn add button card dialog
+              nsgo-shadcn init{"\n"}nsgo-shadcn add button card dialog combobox calendar
             </Text>
             <Separator />
             <Text class="text-xs text-zinc-500 dark:text-zinc-400">

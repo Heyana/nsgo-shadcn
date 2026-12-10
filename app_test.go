@@ -21,7 +21,7 @@ func has(t *testing.T, app *nsgotest.App, texts ...string) {
 
 func TestShowcaseInteractions(t *testing.T) {
 	app := nsgotest.Start(t, Root, nsgotest.Size(1120, 780))
-	has(t, app, "nsgo-shadcn", "Buttons & Variants", "Primary (0)")
+	has(t, app, "nsgo-shadcn", "40 Components", "Buttons & Variants", "Primary (0)")
 
 	app.Press("id:primary-btn")
 	app.Press("id:primary-btn")
@@ -48,6 +48,11 @@ func TestShowcaseInteractions(t *testing.T) {
 	app.Press("id:dialog-save-btn")
 	has(t, app, "Profile updated")
 
+	// Open DropdownMenu and dismiss via backdrop
+	app.Press("id:demo-dropdown-trigger")
+	has(t, app, "Workspace Actions")
+	app.Press("id:demo-dropdown-backdrop")
+
 	// Open Sheet and close it
 	app.Press("id:open-sheet-btn")
 	has(t, app, "Component Inspector")
@@ -71,6 +76,24 @@ func TestShowcaseInteractions(t *testing.T) {
 	app.Press("id:open-command-btn")
 	app.Press("id:cmd-item-trigger-toast")
 	has(t, app, "Command executed")
+
+	// Switch to v0.2.0 tab and test new components
+	app.Press("id:tab-v2")
+	has(t, app, "Page 2 / 5", "55%", "2026-12-10")
+	app.Press("id:demo-pagination-next")
+	has(t, app, "Page 3 / 5")
+	app.Press("id:demo-slider-inc")
+	has(t, app, "60%")
+	app.Press("id:demo-toggle")
+	has(t, app, "Bold: OFF")
+	app.Press("id:align-center")
+	app.Press("id:demo-combobox")
+	app.Press("id:demo-combobox-opt-ios")
+	has(t, app, "iOS (UIKit)")
+	app.Press("id:demo-calendar-day-15")
+	has(t, app, "2026-12-15")
+	app.Press("id:collapsible-btn")
+	has(t, app, "• v0.2.0 — Added 14 new components (40 total)")
 
 	// Switch theme preset and dark mode
 	app.Press("id:theme-blue")

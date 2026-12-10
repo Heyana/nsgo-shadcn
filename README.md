@@ -6,7 +6,7 @@ Composable, zero-dependency **shadcn/ui** components for **NSGo TSX** — built 
 
 ## Features
 
-- **26 Ready-to-Use Components**: `Button`, `Badge`, `Card`, `Input`, `Textarea`, `Label`, `Separator`, `Skeleton`, `Alert`, `Avatar`, `Kbd`, `Progress`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `Tabs`, `Accordion`, `Table`, `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `Tooltip`, `CommandDialog`, `Toast` / `Toaster`.
+- **40 Ready-to-Use Components**: `Button`, `Badge`, `Card`, `Input`, `Textarea`, `Label`, `Separator`, `Skeleton`, `Alert`, `Avatar`, `Kbd`, `Progress`, `Switch`, `Checkbox`, `RadioGroup`, `Select`, `Tabs`, `Accordion`, `Table`, `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `Tooltip`, `CommandDialog`, `Toast` / `Toaster`.
 - **Zero Runtime Dependencies**: Custom Goja-safe `cn()` and `cva()` in `lib/utils.ts` — no `clsx`, `tailwind-merge`, or Node toolchain required.
 - **Native Signal Reactivity**: Designed for NSGo TSX's fine-grained signals (`MaybeAccessor<T>`, `classList`, `If`/`Each`, `LayoutAnimation.Presets.spring`).
 - **Live Theme Presets & Dark Mode**: 5 built-in presets (`zinc`, `slate`, `blue`, `emerald`, `rose`) with full `dark:` support.
@@ -31,7 +31,7 @@ Inside any NSGo TSX app:
 ```sh
 nsgo-shadcn init
 nsgo-shadcn add button card input dialog toast
-# or install all 26 components at once:
+# or install all 40 components at once:
 nsgo-shadcn add --all
 ```
 

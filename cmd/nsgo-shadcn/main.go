@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const version = "v0.1.0"
+const version = "v0.2.0"
 
 //go:embed registry/lib/*.ts registry/theme/*.ts registry/ui/*.tsx registry/ui/*.ts
 var registryFS embed.FS
@@ -51,6 +51,20 @@ var catalog = []componentSpec{
 	{Name: "popover", Category: "Overlays", Description: "Lightweight popover card overlay"},
 	{Name: "tooltip", Category: "Overlays", Description: "Compact press/hover hint tooltip"},
 	{Name: "command", Category: "Overlays", Description: "Searchable ⌘K command palette dialog", Deps: []string{"kbd"}},
+	{Name: "dropdown-menu", Category: "Overlays", Description: "Action menu with shortcuts, checkables and separators", Deps: []string{"kbd"}},
+	{Name: "combobox", Category: "Forms", Description: "Searchable select picker with live filtering"},
+	{Name: "slider", Category: "Forms", Description: "Interactive range slider with tactile stops and controls"},
+	{Name: "toggle", Category: "Actions", Description: "Two-state pressable toggle button"},
+	{Name: "toggle-group", Category: "Actions", Description: "Single or multi-select toggle button group"},
+	{Name: "input-otp", Category: "Forms", Description: "Segmented one-time passcode input"},
+	{Name: "breadcrumb", Category: "Navigation", Description: "Hierarchical breadcrumb trail with separators"},
+	{Name: "pagination", Category: "Navigation", Description: "Page navigation bar with prev/next controls"},
+	{Name: "hover-card", Category: "Overlays", Description: "Floating rich preview card on hover via nsgo/base Tooltip"},
+	{Name: "collapsible", Category: "Layout", Description: "Expandable section with spring layout animation"},
+	{Name: "scroll-area", Category: "Layout", Description: "Styled scrollable container wrapping nsgo Scroll"},
+	{Name: "calendar", Category: "Date", Description: "Zero-dependency interactive month calendar grid"},
+	{Name: "date-picker", Category: "Date", Description: "Date input trigger with floating Calendar dialog", Deps: []string{"calendar"}},
+	{Name: "empty", Category: "Feedback", Description: "Structured empty state placeholder with action slot"},
 }
 
 func main() {
