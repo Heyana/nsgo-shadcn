@@ -101,11 +101,15 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	app.Press("+15%")
 	has(t, app, "79%")
 
-	// Dialog + backdrop dismiss
+	// Dialog + backdrop dismiss + Global Imperative Modal
 	app.Press("id:nav-dialog")
 	app.Press("id:demo-dialog-open")
 	has(t, app, "Edit profile")
 	app.Press("id:demo-dialog-backdrop")
+	app.Press("id:demo-global-modal-open")
+	has(t, app, "Global Imperative Modal")
+	app.Press("id:demo-global-modal-confirm")
+	has(t, app, "Global modal confirmed")
 
 	// AlertDialog, Sheet, Drawer, Anchored Popover
 	app.Press("id:nav-alert-dialog")
@@ -153,7 +157,7 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	has(t, app, "Yes. It comes with clean shadcn/ui Tailwind defaults.")
 
 	app.Press("id:nav-collapsible")
-	app.Press("⇅")
+	app.Press("id:demo-collapsible-trigger")
 	has(t, app, "nsgo-dev/nsgo-tsx")
 
 	app.Press("id:nav-resizable")
@@ -179,7 +183,7 @@ func TestShadcnV4ParityComponents(t *testing.T) {
 
 	// Button Group (and verify category-ordered Prev/Next navigation)
 	app.Press("id:nav-button-group")
-	has(t, app, "Button Group", "3 selected", "← Toggle Group", "Input →")
+	has(t, app, "Button Group", "3 selected", "Toggle Group", "Input")
 	app.Press("id:demo-btngroup-archive")
 	has(t, app, "2 selected")
 
@@ -227,5 +231,5 @@ func TestShadcnV4ParityComponents(t *testing.T) {
 	app.Press("id:nav-message")
 	has(t, app, "Gemini", "Verified")
 	app.Press("id:nav-message-scroller")
-	has(t, app, "Loaded 64 native shadcn components.", "↓ Jump to latest")
+	has(t, app, "Loaded 64 native shadcn components.", "Jump to latest")
 }

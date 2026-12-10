@@ -1,5 +1,6 @@
-import { LayoutAnimation, signal, Text, View } from "nsgo";
+import { LayoutAnimation, signal, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon } from "../lib/icons";
 import { cn } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
@@ -35,7 +36,7 @@ export function Carousel(props: CarouselProps) {
           onPress={() => go(index() - 1)}
           class="size-8 items-center justify-center rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800"
         >
-          <Text class="text-xs font-bold text-zinc-700 dark:text-zinc-300">‹</Text>
+          <Icon name="chevron-left" size={14} />
         </View>
 
         <View class="flex-1 overflow-hidden rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
@@ -50,7 +51,7 @@ export function Carousel(props: CarouselProps) {
           onPress={() => go(index() + 1)}
           class="size-8 items-center justify-center rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800"
         >
-          <Text class="text-xs font-bold text-zinc-700 dark:text-zinc-300">›</Text>
+          <Icon name="chevron-right" size={14} />
         </View>
       </View>
 
@@ -88,7 +89,7 @@ export function CarouselPrevious(props: { onPress?: () => void; class?: string; 
       onPress={props.onPress}
       class={cn("size-8 items-center justify-center rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800", props.class)}
     >
-      {props.children ?? <Text class="text-sm text-zinc-700 dark:text-zinc-200">‹</Text>}
+      {props.children ?? <Icon name="chevron-left" size={14} />}
     </View>
   );
 }
@@ -100,7 +101,7 @@ export function CarouselNext(props: { onPress?: () => void; class?: string; chil
       onPress={props.onPress}
       class={cn("size-8 items-center justify-center rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800", props.class)}
     >
-      {props.children ?? <Text class="text-sm text-zinc-700 dark:text-zinc-200">›</Text>}
+      {props.children ?? <Icon name="chevron-right" size={14} />}
     </View>
   );
 }

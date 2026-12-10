@@ -1,6 +1,7 @@
 import { View } from "nsgo";
 import type { JSX } from "nsgo";
 import { HoverCard as BaseHoverCard } from "nsgo/base";
+import { MotionSurface } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 export interface HoverCardProps {
@@ -27,7 +28,9 @@ export function HoverCard(props: HoverCardProps) {
         props.class,
       )}
     >
-      <View class="gap-1.5">{props.children}</View>
+      <MotionSurface preset="popover" class="gap-1.5">
+        {props.children}
+      </MotionSurface>
     </BaseHoverCard>
   );
 }
@@ -38,8 +41,11 @@ export function HoverCardTrigger(props: { class?: string; children?: JSX.Element
 
 export function HoverCardContent(props: { class?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("w-64 rounded-xl border border-zinc-200 bg-white p-4 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+    <MotionSurface
+      preset="popover"
+      class={cn("w-64 rounded-xl border border-zinc-200 bg-white p-4 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}
+    >
       {props.children}
-    </View>
+    </MotionSurface>
   );
 }

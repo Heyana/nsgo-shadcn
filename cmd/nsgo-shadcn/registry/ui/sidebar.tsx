@@ -1,16 +1,15 @@
-import { context, signal } from "nsgo";
-import { Input as BaseInput } from "nsgo/base";
-import { cva } from "../lib/utils";
-import { LayoutAnimation, Text, View } from "nsgo";
+import { context, LayoutAnimation, signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
-import { cn, resolve, type MaybeAccessor } from "../lib/utils";
+import { Input as BaseInput } from "nsgo/base";
+import { Icon, ICON_PATHS, type IconName } from "../lib/icons";
+import { cn, cva, resolve, type MaybeAccessor } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
 export interface SidebarItemSpec {
   id: string;
   label: string;
   badge?: string;
-  icon?: string;
+  icon?: IconName | string;
 }
 
 export interface SidebarProps {
@@ -56,15 +55,14 @@ export function Sidebar(props: SidebarProps) {
           <View
             testID={props.testID ? `${props.testID}-toggle` : undefined}
             role="button"
+            accessibilityLabel={isCollapsed() ? "Expand sidebar" : "Collapse sidebar"}
             onPress={() => {
               LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
               props.onToggleCollapse?.();
             }}
             class="size-7 items-center justify-center rounded-md border border-zinc-200 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800"
           >
-            <Text class="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-              {isCollapsed() ? "»" : "«"}
-            </Text>
+            <Icon name="panel-left" size={14} tone="muted" />
           </View>
         </If>
       </View>
@@ -73,6 +71,8 @@ export function Sidebar(props: SidebarProps) {
         <Each of={props.items} key={(it) => it.id}>
           {(it) => {
             const isSel = () => active() === it().id;
+            const iconVal = () => it().icon;
+            const isKnownIcon = () => Boolean(iconVal() && iconVal()! in ICON_PATHS);
             return (
               <View
                 testID={props.testID ? `${props.testID}-item-${it().id}` : undefined}
@@ -86,16 +86,27 @@ export function Sidebar(props: SidebarProps) {
                 )}
               >
                 <View class="flex-row items-center gap-2">
-                  <Text
-                    class={cn(
-                      "text-xs font-semibold",
-                      isSel()
-                        ? currentTheme().primaryText
-                        : "text-zinc-500 dark:text-zinc-400",
-                    )}
+                  <If
+                    when={isKnownIcon() || !iconVal()}
+                    else={
+                      <Text
+                        class={cn(
+                          "text-xs font-semibold",
+                          isSel()
+                            ? currentTheme().primaryText
+                            : "text-zinc-500 dark:text-zinc-400",
+                        )}
+                      >
+                        {iconVal()}
+                      </Text>
+                    }
                   >
-                    {it().icon ?? "•"}
-                  </Text>
+                    <Icon
+                      name={() => (isKnownIcon() ? (iconVal() as IconName) : "dot")}
+                      size={14}
+                      tone={() => (isSel() ? "inverted" : "muted")}
+                    />
+                  </If>
                   <If when={!isCollapsed()}>
                     <Text
                       class={cn(
@@ -184,13 +195,14 @@ export function SidebarTrigger(props: { onPress?: () => void; class?: string }) 
   return (
     <View
       role="button"
+      accessibilityLabel="Toggle sidebar"
       onPress={() => {
         ctx.toggle();
         props.onPress?.();
       }}
       class={cn("size-7 items-center justify-center rounded-md border border-zinc-200 hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-800", props.class)}
     >
-      <Text class="text-xs text-zinc-700 dark:text-zinc-300">☰</Text>
+      <Icon name="panel-left" size={14} tone="muted" />
     </View>
   );
 }

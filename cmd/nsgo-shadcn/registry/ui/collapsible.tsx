@@ -1,5 +1,6 @@
 import { context, LayoutAnimation, signal, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { MotionSurface } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 interface CollapsibleCtxValue {
@@ -54,7 +55,9 @@ export function CollapsibleContent(props: { class?: string; children?: JSX.Eleme
   const ctx = CollapsibleCtx();
   return (
     <If when={ctx.open()}>
-      <View class={cn("w-full", props.class)}>{props.children}</View>
+      <MotionSurface preset="panel" class={cn("w-full", props.class)}>
+        {props.children}
+      </MotionSurface>
     </If>
   );
 }

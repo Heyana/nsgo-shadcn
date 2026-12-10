@@ -15,7 +15,7 @@ import (
 
 const version = "v1.1.0"
 
-//go:embed registry/lib/*.ts registry/theme/*.ts registry/ui/*.tsx registry/ui/*.ts
+//go:embed registry/lib/*.ts registry/lib/*.tsx registry/theme/*.ts registry/ui/*.tsx registry/ui/*.ts
 var registryFS embed.FS
 
 type componentSpec struct {
@@ -168,6 +168,8 @@ func runInit(args []string) error {
 
 	fmt.Printf("Initialized nsgo-shadcn %s in %s\n", version, *dir)
 	fmt.Println("  + lib/utils.ts")
+	fmt.Println("  + lib/icons.tsx")
+	fmt.Println("  + lib/motion.tsx")
 	fmt.Println("  + theme/tokens.ts")
 	fmt.Println("  + ui/")
 	fmt.Println("\nNext: run 'nsgo-shadcn add button card dialog' or 'nsgo-shadcn add --all'")
@@ -264,6 +266,12 @@ func runDiff(args []string) error {
 	if err := checkFile("registry/lib/utils.ts", "lib/utils.ts"); err != nil {
 		return err
 	}
+	if err := checkFile("registry/lib/icons.tsx", "lib/icons.tsx"); err != nil {
+		return err
+	}
+	if err := checkFile("registry/lib/motion.tsx", "lib/motion.tsx"); err != nil {
+		return err
+	}
 	if err := checkFile("registry/theme/tokens.ts", "theme/tokens.ts"); err != nil {
 		return err
 	}
@@ -353,6 +361,8 @@ func copyCoreFiles(dir string, overwrite bool) error {
 		dst string
 	}{
 		{"registry/lib/utils.ts", filepath.Join(dir, "lib", "utils.ts")},
+		{"registry/lib/icons.tsx", filepath.Join(dir, "lib", "icons.tsx")},
+		{"registry/lib/motion.tsx", filepath.Join(dir, "lib", "motion.tsx")},
 		{"registry/theme/tokens.ts", filepath.Join(dir, "theme", "tokens.ts")},
 	}
 	for _, f := range files {

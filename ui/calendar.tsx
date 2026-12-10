@@ -1,5 +1,6 @@
 import { signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon } from "../lib/icons";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
@@ -129,7 +130,7 @@ export function Calendar(props: CalendarProps) {
           onPress={prevMonth}
           class="size-7 items-center justify-center rounded-md border border-zinc-200 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800"
         >
-          <Text class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">‹</Text>
+          <Icon name="chevron-left" size={14} />
         </View>
         <Text class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
           {MONTHS[viewMonth()]} {viewYear()}
@@ -140,7 +141,7 @@ export function Calendar(props: CalendarProps) {
           onPress={nextMonth}
           class="size-7 items-center justify-center rounded-md border border-zinc-200 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800"
         >
-          <Text class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">›</Text>
+          <Icon name="chevron-right" size={14} />
         </View>
       </View>
 

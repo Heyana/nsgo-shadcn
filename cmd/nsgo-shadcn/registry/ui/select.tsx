@@ -1,6 +1,8 @@
 import type { JSX } from "nsgo";
 import { Scroll, signal, Text, View } from "nsgo";
 import { Popover as BasePopover } from "nsgo/base";
+import { Icon } from "../lib/icons";
+import { MotionSurface, useSpringValue } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 export interface SelectOption {
@@ -25,6 +27,8 @@ export function Select(props: SelectProps) {
   const selectedOption = () =>
     props.options.find((opt) => opt.value === current());
   const isDisabled = () => Boolean(resolve(props.disabled));
+  const chevronSpin = useSpringValue(() => (open() ? 1 : 0), { stiffness: 400, damping: 28 });
+  const chevronRotate = chevronSpin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
 
   return (
     <BasePopover
@@ -59,50 +63,50 @@ export function Select(props: SelectProps) {
           >
             {selectedOption()?.label ?? props.placeholder ?? "Select an option"}
           </Text>
-          <Text class="text-xs text-zinc-400">▾</Text>
+          <Icon name="chevron-down" size={14} tone="muted" rotate={chevronRotate} />
         </View>
       }
     >
-      <Scroll class="max-h-64">
-        <View class="gap-0.5 p-1">
-          <Each of={props.options} key={(opt) => opt.value}>
-            {(opt) => {
-              const isSelected = () => current() === opt().value;
-              return (
-                <View
-                  testID={props.testID ? `${props.testID}-opt-${opt().value}` : undefined}
-                  onPress={() => {
-                    props.onValueChange?.(opt().value);
-                    open.set(false);
-                  }}
-                  class={cn(
-                    "flex-row items-center justify-between rounded-md px-2.5 py-2 transition-colors",
-                    isSelected()
-                      ? "bg-zinc-100 dark:bg-zinc-800"
-                      : "hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60",
-                  )}
-                >
-                  <View class="gap-0.5">
-                    <Text class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                      {opt().label}
-                    </Text>
-                    <If when={Boolean(opt().description)}>
-                      <Text class="text-xs text-zinc-500 dark:text-zinc-400">
-                        {opt().description}
+      <MotionSurface preset="popover">
+        <Scroll class="max-h-64">
+          <View class="gap-0.5 p-1">
+            <Each of={props.options} key={(opt) => opt.value}>
+              {(opt) => {
+                const isSelected = () => current() === opt().value;
+                return (
+                  <View
+                    testID={props.testID ? `${props.testID}-opt-${opt().value}` : undefined}
+                    onPress={() => {
+                      props.onValueChange?.(opt().value);
+                      open.set(false);
+                    }}
+                    class={cn(
+                      "flex-row items-center justify-between rounded-md px-2.5 py-2 transition-colors",
+                      isSelected()
+                        ? "bg-zinc-100 dark:bg-zinc-800"
+                        : "hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60",
+                    )}
+                  >
+                    <View class="gap-0.5">
+                      <Text class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        {opt().label}
                       </Text>
+                      <If when={Boolean(opt().description)}>
+                        <Text class="text-xs text-zinc-500 dark:text-zinc-400">
+                          {opt().description}
+                        </Text>
+                      </If>
+                    </View>
+                    <If when={isSelected()}>
+                      <Icon name="check" size={14} />
                     </If>
                   </View>
-                  <If when={isSelected()}>
-                    <Text class="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                      ✓
-                    </Text>
-                  </If>
-                </View>
-              );
-            }}
-          </Each>
-        </View>
-      </Scroll>
+                );
+              }}
+            </Each>
+          </View>
+        </Scroll>
+      </MotionSurface>
     </BasePopover>
   );
 }
@@ -125,9 +129,9 @@ export function SelectValue(props: { value?: string; placeholder?: string; class
 
 export function SelectContent(props: { class?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("min-w-44 gap-0.5 rounded-lg border border-zinc-200 bg-white p-1 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+    <MotionSurface preset="popover" class={cn("min-w-44 gap-0.5 rounded-lg border border-zinc-200 bg-white p-1 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
       {props.children}
-    </View>
+    </MotionSurface>
   );
 }
 
@@ -147,7 +151,7 @@ export function SelectItem(props: { label?: string; selected?: boolean; onSelect
       </If>
       {props.children}
       <If when={Boolean(props.selected)}>
-        <Text class="text-xs text-zinc-900 dark:text-zinc-100">✓</Text>
+        <Icon name="check" size={14} />
       </If>
     </View>
   );
@@ -160,7 +164,7 @@ export function SelectSeparator(props: { class?: string }) {
 export function SelectScrollUpButton(props: { class?: string }) {
   return (
     <View class={cn("items-center py-0.5", props.class)}>
-      <Text class="text-[10px] text-zinc-400">▲</Text>
+      <Icon name="chevron-up" size={12} tone="muted" />
     </View>
   );
 }
@@ -168,7 +172,7 @@ export function SelectScrollUpButton(props: { class?: string }) {
 export function SelectScrollDownButton(props: { class?: string }) {
   return (
     <View class={cn("items-center py-0.5", props.class)}>
-      <Text class="text-[10px] text-zinc-400">▼</Text>
+      <Icon name="chevron-down" size={12} tone="muted" />
     </View>
   );
 }

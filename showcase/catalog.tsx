@@ -1,5 +1,6 @@
 import { signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon } from "../lib/icons";
 import {
   Accordion,
   AccordionContent,
@@ -58,6 +59,7 @@ import {
   Kbd,
   Label,
   Menubar,
+  modal,
   Pagination,
   Popover,
   Progress,
@@ -240,7 +242,9 @@ export function createDemos(onOpenCommand: () => void): ComponentDemo[] {
             <Button size="sm" variant="outline" label="Small" />
             <Button size="default" variant="outline" label="Default" />
             <Button size="lg" variant="outline" label="Large" />
-            <Button size="icon" variant="outline" label="+" />
+            <Button size="icon" variant="outline">
+              <Icon name="plus" size={14} />
+            </Button>
             <Button loading label="Please wait" />
             <Button disabled label="Disabled" />
           </View>
@@ -944,7 +948,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       render: () => (
         <View class="w-full max-w-sm">
           <Empty
-            icon="✦"
+            icon="sparkles"
             title="No Projects Yet"
             description="You haven't created any projects yet. Get started by creating your first project."
           >
@@ -960,10 +964,36 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       name: "Dialog",
       category: "Overlays",
       description: "A window overlaid on either the primary window or another dialog window.",
-      usage: `import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui";`,
+      usage: `import { Dialog, DialogContent, DialogHeader, DialogTitle, modal, ModalHost } from "./ui";
+
+// Imperative global modal anywhere:
+modal.open({ title: "Quick Confirm", description: "Opened from anywhere." });`,
       render: () => (
-        <View>
+        <View class="flex-row items-center gap-3">
           <Button testID="demo-dialog-open" variant="outline" label="Edit Profile" onPress={() => dlgOpen.set(true)} />
+          <Button
+            testID="demo-global-modal-open"
+            label="Global Modal"
+            onPress={() =>
+              modal.open({
+                title: "Global Imperative Modal",
+                description: "Triggered via modal.open(...) through the root ModalHost with spring motion.",
+                render: (close) => (
+                  <DialogFooter>
+                    <Button testID="demo-global-modal-cancel" variant="outline" label="Cancel" onPress={close} />
+                    <Button
+                      testID="demo-global-modal-confirm"
+                      label="Confirm"
+                      onPress={() => {
+                        close();
+                        toast({ title: "Global modal confirmed", variant: "success" });
+                      }}
+                    />
+                  </DialogFooter>
+                ),
+              })
+            }
+          />
           <Dialog testID="demo-dialog" open={dlgOpen} onOpenChange={(v) => dlgOpen.set(v)}>
             <DialogContent>
               <DialogHeader>
@@ -1304,7 +1334,9 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
               @nsgo-shadcn starred 3 repos
             </Text>
             <CollapsibleTrigger>
-              <Button size="sm" variant="ghost" label="⇅" />
+              <Button testID="demo-collapsible-trigger" size="sm" variant="ghost">
+                <Icon name="chevrons-up-down" size={14} tone="muted" />
+              </Button>
             </CollapsibleTrigger>
           </View>
           <View class="rounded-md border border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -1379,9 +1411,9 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
           collapsed={miniSidebarCollapsed}
           onToggleCollapse={() => miniSidebarCollapsed.update((v) => !v)}
           items={[
-            { id: "inbox", label: "Inbox", icon: "◈", badge: "12" },
-            { id: "projects", label: "Projects", icon: "▤", badge: "4" },
-            { id: "settings", label: "Settings", icon: "⚙" },
+            { id: "inbox", label: "Inbox", icon: "inbox", badge: "12" },
+            { id: "projects", label: "Projects", icon: "folder", badge: "4" },
+            { id: "settings", label: "Settings", icon: "settings" },
           ]}
         />
       ),
@@ -1697,7 +1729,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
                     <AttachmentActions>
                       <AttachmentAction
                         testID="demo-attachment-remove"
-                        label="×"
+                        icon="x"
                         onPress={() => visible.set(false)}
                       />
                     </AttachmentActions>
@@ -1750,7 +1782,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
             <MarkerContent text="Today" />
           </Marker>
           <Marker variant="border">
-            <MarkerIcon symbol="✦" />
+            <MarkerIcon icon="sparkles" />
             <MarkerContent text="New messages below" />
           </Marker>
         </View>
@@ -1806,7 +1838,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
             </MessageScrollerViewport>
             <View class="border-t border-zinc-100 py-2 dark:border-zinc-900">
               <MessageScrollerButton
-                label="↓ Jump to latest"
+                label="Jump to latest"
                 onPress={() => toast({ title: "Scrolled to latest message" })}
               />
             </View>

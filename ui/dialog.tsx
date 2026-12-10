@@ -1,6 +1,8 @@
-import { context, Text, View } from "nsgo";
+import { context, signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Dialog as BaseDialog } from "nsgo/base";
+import { Icon } from "../lib/icons";
+import { MotionSurface } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 interface DialogContextValue {
@@ -79,17 +81,88 @@ export function DialogClose(props: { onPress?: () => void; class?: string; child
   );
 }
 
-export function DialogContent(props: { class?: string; testID?: string; children?: JSX.Element }) {
+export function DialogContent(props: {
+  showCloseButton?: boolean;
+  class?: string;
+  testID?: string;
+  children?: JSX.Element;
+}) {
+  const ctx = DialogCtx();
   return (
-    <View
+    <MotionSurface
+      preset="dialog"
       testID={props.testID}
       class={cn(
-        "w-full gap-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-lg dark:border-zinc-800 dark:bg-zinc-950",
+        "relative w-full gap-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-950",
         props.class,
       )}
     >
+      <If when={props.showCloseButton ?? true}>
+        <View
+          role="button"
+          accessibilityLabel="Close dialog"
+          onPress={() => ctx.setOpen(false)}
+          class="absolute right-4 top-4 size-7 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
+        >
+          <Icon name="x" size={14} tone="muted" />
+        </View>
+      </If>
       {props.children}
-    </View>
+    </MotionSurface>
+  );
+}
+
+export interface GlobalModalConfig {
+  title?: string;
+  description?: string;
+  render?: (close: () => void) => JSX.Element;
+  closeOnBackdropPress?: boolean;
+}
+
+const activeGlobalModal = signal<GlobalModalConfig | null>(null);
+
+export const modal = {
+  open(config: GlobalModalConfig) {
+    activeGlobalModal.set(config);
+  },
+  close() {
+    activeGlobalModal.set(null);
+  },
+};
+
+/**
+ * Mount once near the root (alongside Toaster) to enable imperative modal.open(...) anywhere.
+ */
+export function ModalHost() {
+  return (
+    <Dialog
+      testID="global-modal"
+      open={() => activeGlobalModal() !== null}
+      closeOnBackdropPress={activeGlobalModal()?.closeOnBackdropPress ?? true}
+      onOpenChange={(open) => {
+        if (!open) activeGlobalModal.set(null);
+      }}
+    >
+      {() => {
+        const cfg = activeGlobalModal();
+        if (!cfg) return null;
+        return (
+          <DialogContent>
+            <If when={Boolean(cfg.title) || Boolean(cfg.description)}>
+              <DialogHeader>
+                <If when={Boolean(cfg.title)}>
+                  <DialogTitle text={cfg.title} />
+                </If>
+                <If when={Boolean(cfg.description)}>
+                  <DialogDescription text={cfg.description} />
+                </If>
+              </DialogHeader>
+            </If>
+            {cfg.render?.(() => activeGlobalModal.set(null))}
+          </DialogContent>
+        );
+      }}
+    </Dialog>
   );
 }
 

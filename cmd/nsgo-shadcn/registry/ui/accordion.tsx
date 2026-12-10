@@ -1,5 +1,7 @@
 import { context, LayoutAnimation, signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon } from "../lib/icons";
+import { MotionSurface, useSpringValue } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 interface AccordionCtxValue {
@@ -65,6 +67,8 @@ export function AccordionTrigger(props: { title: string; class?: string; testID?
   const ctx = AccordionCtx();
   const id = AccordionItemCtx();
   const open = () => ctx.isOpen(id);
+  const chevronSpin = useSpringValue(() => (open() ? 1 : 0), { stiffness: 380, damping: 28 });
+  const rotate = chevronSpin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
 
   return (
     <View
@@ -79,12 +83,7 @@ export function AccordionTrigger(props: { title: string; class?: string; testID?
       <Text class="text-sm font-medium text-zinc-950 dark:text-zinc-50">
         {props.title}
       </Text>
-      <Text
-        class="text-xs text-zinc-500 transition-transform duration-200 dark:text-zinc-400"
-        classList={{ "rotate-180": open() }}
-      >
-        ▾
-      </Text>
+      <Icon name="chevron-down" size={14} tone="muted" rotate={rotate} />
     </View>
   );
 }
@@ -94,7 +93,9 @@ export function AccordionContent(props: { class?: string; children?: JSX.Element
   const id = AccordionItemCtx();
   return (
     <If when={ctx.isOpen(id)}>
-      <View class={cn("pb-4", props.class)}>{props.children}</View>
+      <MotionSurface preset="panel" class={cn("pb-4", props.class)}>
+        {props.children}
+      </MotionSurface>
     </If>
   );
 }

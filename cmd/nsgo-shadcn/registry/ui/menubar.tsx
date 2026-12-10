@@ -1,5 +1,7 @@
 import type { JSX } from "nsgo";
 import { Text, View } from "nsgo";
+import { Icon } from "../lib/icons";
+import { MotionSurface } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { DropdownMenu, type DropdownMenuItemSpec } from "./dropdown-menu";
 
@@ -65,9 +67,12 @@ export function MenubarPortal(props: { children?: JSX.Element }) {
 
 export function MenubarContent(props: { class?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("min-w-44 gap-0.5 rounded-lg border border-zinc-200 bg-white p-1 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+    <MotionSurface
+      preset="popover"
+      class={cn("min-w-44 gap-0.5 rounded-lg border border-zinc-200 bg-white p-1 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}
+    >
       {props.children}
-    </View>
+    </MotionSurface>
   );
 }
 
@@ -94,7 +99,11 @@ export function MenubarCheckboxItem(props: { label?: string; checked?: boolean; 
   return (
     <MenubarItem onSelect={() => props.onCheckedChange?.(!props.checked)} class={props.class}>
       <View class="flex-row items-center gap-2">
-        <Text class="w-4 text-xs text-zinc-900 dark:text-zinc-100">{props.checked ? "✓" : ""}</Text>
+        <View class="size-4 items-center justify-center">
+          <If when={Boolean(props.checked)}>
+            <Icon name="check" size={12} strokeWidth={2.4} />
+          </If>
+        </View>
         <If when={Boolean(props.label)}>
           <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
         </If>
@@ -112,7 +121,11 @@ export function MenubarRadioItem(props: { label?: string; selected?: boolean; on
   return (
     <MenubarItem onSelect={props.onSelect} class={props.class}>
       <View class="flex-row items-center gap-2">
-        <Text class="w-4 text-xs text-zinc-900 dark:text-zinc-100">{props.selected ? "●" : ""}</Text>
+        <View class="size-4 items-center justify-center">
+          <If when={Boolean(props.selected)}>
+            <Icon name="dot" size={14} strokeWidth={3} />
+          </If>
+        </View>
         <If when={Boolean(props.label)}>
           <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
         </If>
@@ -141,7 +154,7 @@ export function MenubarSubTrigger(props: { label?: string; class?: string; child
         <Text class="text-sm text-zinc-900 dark:text-zinc-100">{props.label}</Text>
       </If>
       {props.children}
-      <Text class="text-xs text-zinc-400">›</Text>
+      <Icon name="chevron-right" size={12} tone="muted" />
     </View>
   );
 }

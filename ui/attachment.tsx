@@ -1,5 +1,6 @@
 import { Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon, type IconName } from "../lib/icons";
 import { cn, cva } from "../lib/utils";
 
 export type AttachmentSize = "default" | "sm" | "xs";
@@ -88,6 +89,7 @@ export function AttachmentActions(props: { class?: string; children?: JSX.Elemen
 }
 
 export function AttachmentAction(props: {
+  icon?: IconName;
   label?: string;
   onPress?: () => void;
   class?: string;
@@ -101,7 +103,10 @@ export function AttachmentAction(props: {
       onPress={props.onPress}
       class={cn("size-6 items-center justify-center rounded hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}
     >
-      <If when={Boolean(props.label)}>
+      <If when={Boolean(props.icon)}>
+        <Icon name={props.icon!} size={12} tone="muted" />
+      </If>
+      <If when={!props.icon && Boolean(props.label)}>
         <Text class="text-xs text-zinc-500 dark:text-zinc-400">{props.label}</Text>
       </If>
       {props.children}

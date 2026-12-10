@@ -1,5 +1,7 @@
 import { signal, Text, View } from "nsgo";
 import { Popover as BasePopover } from "nsgo/base";
+import { Icon } from "../lib/icons";
+import { MotionSurface } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { Calendar } from "./calendar";
 
@@ -46,18 +48,20 @@ export function DatePicker(props: DatePickerProps) {
           >
             {current() || (props.placeholder ?? "Pick a date")}
           </Text>
-          <Text class="text-xs text-zinc-400">📅</Text>
+          <Icon name="calendar" size={14} tone="muted" />
         </View>
       }
     >
-      <Calendar
-        testID={props.testID ? `${props.testID}-cal` : undefined}
-        value={props.value}
-        onValueChange={(iso) => {
-          props.onValueChange?.(iso);
-          open.set(false);
-        }}
-      />
+      <MotionSurface preset="popover">
+        <Calendar
+          testID={props.testID ? `${props.testID}-cal` : undefined}
+          value={props.value}
+          onValueChange={(iso) => {
+            props.onValueChange?.(iso);
+            open.set(false);
+          }}
+        />
+      </MotionSurface>
     </BasePopover>
   );
 }

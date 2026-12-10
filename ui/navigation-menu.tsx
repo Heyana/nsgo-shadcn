@@ -1,5 +1,7 @@
 import { context, signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon } from "../lib/icons";
+import { MotionSurface, useSpringValue } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 interface NavMenuContextValue {
@@ -50,6 +52,8 @@ export function NavigationMenuTrigger(props: {
 }) {
   const ctx = NavMenuCtx();
   const isOpen = () => Boolean(props.value) && ctx.active() === props.value;
+  const spin = useSpringValue(() => (isOpen() ? 1 : 0), { stiffness: 380, damping: 28 });
+  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
   return (
     <View
       testID={props.testID}
@@ -72,7 +76,7 @@ export function NavigationMenuTrigger(props: {
         <Text class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{props.label}</Text>
       </If>
       {props.children}
-      <Text class="text-xs text-zinc-500 dark:text-zinc-400">{isOpen() ? "▴" : "▾"}</Text>
+      <Icon name="chevron-down" size={13} tone="muted" rotate={rotate} />
     </View>
   );
 }
@@ -86,14 +90,15 @@ export function NavigationMenuContent(props: {
   const visible = () => !props.value || ctx.active() === props.value;
   return (
     <If when={visible()}>
-      <View
+      <MotionSurface
+        preset="panel"
         class={cn(
           "mt-1 rounded-xl border border-zinc-200 bg-white p-3 shadow-md dark:border-zinc-800 dark:bg-zinc-950",
           props.class,
         )}
       >
         {props.children}
-      </View>
+      </MotionSurface>
     </If>
   );
 }

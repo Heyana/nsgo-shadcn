@@ -2,6 +2,8 @@ import type { JSX } from "nsgo";
 import { cn } from "../lib/utils";
 import { Scroll, signal, Text, View } from "nsgo";
 import { Dialog as BaseDialog, Input as BaseInput } from "nsgo/base";
+import { Icon } from "../lib/icons";
+import { MotionSurface } from "../lib/motion";
 import { resolve, type MaybeAccessor } from "../lib/utils";
 import { Kbd } from "./kbd";
 
@@ -48,14 +50,15 @@ export function CommandDialog(props: CommandDialogProps) {
       backdropClass="bg-black/45"
       class="mx-auto mt-20 w-[480px] max-w-[92%]"
     >
-      <View class="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
-        <View class="border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+      <MotionSurface preset="dialog" class="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
+        <View class="flex-row items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+          <Icon name="search" size={15} tone="muted" />
           <BaseInput
             testID={props.testID ? `${props.testID}-input` : undefined}
             value={query()}
             onChange={(e) => query.set(e.value)}
             placeholder={props.placeholder ?? "Type a command or search..."}
-            class="h-9 w-full bg-transparent text-sm text-zinc-950 dark:text-zinc-50"
+            class="h-9 flex-1 bg-transparent text-sm text-zinc-950 dark:text-zinc-50"
           />
         </View>
 
@@ -97,7 +100,7 @@ export function CommandDialog(props: CommandDialogProps) {
             </If>
           </View>
         </Scroll>
-      </View>
+      </MotionSurface>
     </BaseDialog>
   );
 }
@@ -112,12 +115,13 @@ export function Command(props: { class?: string; children?: JSX.Element }) {
 
 export function CommandInput(props: { value?: MaybeAccessor<string>; placeholder?: string; onChange?: (v: string) => void; class?: string }) {
   return (
-    <View class="border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+    <View class="flex-row items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+      <Icon name="search" size={15} tone="muted" />
       <BaseInput
         value={props.value !== undefined ? resolve(props.value) : ""}
         placeholder={props.placeholder ?? "Type a command or search..."}
         onChange={(e) => props.onChange?.(e.value)}
-        class={cn("h-8 w-full bg-transparent text-sm text-zinc-950 dark:text-zinc-50", props.class)}
+        class={cn("h-8 flex-1 bg-transparent text-sm text-zinc-950 dark:text-zinc-50", props.class)}
       />
     </View>
   );

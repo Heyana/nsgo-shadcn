@@ -1,5 +1,6 @@
 import { Scroll, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon } from "../lib/icons";
 import { cn } from "../lib/utils";
 
 export function MessageScrollerProvider(props: { children?: JSX.Element }) {
@@ -26,18 +27,20 @@ export function MessageScrollerItem(props: { class?: string; children?: JSX.Elem
   return <View class={cn("w-full items-start", props.class)}>{props.children}</View>;
 }
 
-export function MessageScrollerButton(props: { label?: string; onPress?: () => void; class?: string; children?: JSX.Element }) {
+export function MessageScrollerButton(props: { label?: string; onPress?: () => void; class?: string; testID?: string; children?: JSX.Element }) {
   return (
     <View
+      testID={props.testID}
       role="button"
       onPress={props.onPress}
       class={cn(
-        "self-center rounded-full border border-zinc-200 bg-white px-3 py-1 shadow-xs hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800",
+        "flex-row items-center gap-1.5 self-center rounded-full border border-zinc-200 bg-white px-3 py-1 shadow-xs hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800",
         props.class,
       )}
     >
+      <Icon name="arrow-down" size={12} tone="muted" />
       <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-200">
-        {props.children ?? props.label ?? "↓ Latest"}
+        {props.children ?? props.label ?? "Latest"}
       </Text>
     </View>
   );

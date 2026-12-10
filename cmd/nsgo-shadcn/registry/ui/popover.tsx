@@ -1,6 +1,7 @@
 import { signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Popover as BasePopover } from "nsgo/base";
+import { MotionSurface } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 export interface PopoverProps {
@@ -40,14 +41,14 @@ export function Popover(props: PopoverProps) {
       )}
       trigger={props.trigger}
     >
-      <View class="w-full gap-2.5">
+      <MotionSurface preset="popover" class="w-full gap-2.5">
         <If when={Boolean(props.title)}>
           <Text class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
             {props.title}
           </Text>
         </If>
         {props.children}
-      </View>
+      </MotionSurface>
     </BasePopover>
   );
 }
@@ -62,9 +63,9 @@ export function PopoverAnchor(props: { class?: string; children?: JSX.Element })
 
 export function PopoverContent(props: { class?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("w-72 gap-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+    <MotionSurface preset="popover" class={cn("w-72 gap-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
       {props.children}
-    </View>
+    </MotionSurface>
   );
 }
 

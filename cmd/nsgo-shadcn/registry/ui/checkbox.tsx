@@ -1,4 +1,6 @@
 import { Text, View } from "nsgo";
+import { Icon } from "../lib/icons";
+import { useSpringValue } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
@@ -14,6 +16,11 @@ export interface CheckboxProps {
 export function Checkbox(props: CheckboxProps) {
   const isChecked = () => Boolean(resolve(props.checked));
   const isDisabled = () => Boolean(resolve(props.disabled));
+  const checkScale = useSpringValue(() => (isChecked() ? 1 : 0.4), {
+    stiffness: 480,
+    damping: 24,
+    mass: 0.7,
+  });
 
   const toggle = () => {
     if (!isDisabled()) props.onCheckedChange?.(!isChecked());
@@ -40,9 +47,13 @@ export function Checkbox(props: CheckboxProps) {
         )}
       >
         <If when={isChecked()}>
-          <Text class={cn("text-[11px] font-bold", currentTheme().primaryText)}>
-            ✓
-          </Text>
+          <Icon
+            name="check"
+            size={11}
+            strokeWidth={2.8}
+            tone="inverted"
+            scale={checkScale}
+          />
         </If>
       </View>
       <If when={Boolean(props.label)}>

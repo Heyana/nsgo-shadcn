@@ -1,6 +1,7 @@
 import { context, safeAreaInsets, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Dialog as BaseDialog } from "nsgo/base";
+import { MotionSurface } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 interface DrawerContextValue {
@@ -81,7 +82,8 @@ export function DrawerClose(props: { onPress?: () => void; class?: string; child
 export function DrawerContent(props: { class?: string; testID?: string; children?: JSX.Element }) {
   const insets = safeAreaInsets();
   return (
-    <View
+    <MotionSurface
+      preset="sheet-bottom"
       testID={props.testID}
       style={{ paddingBottom: 24 + insets().bottom }}
       class={cn(
@@ -91,7 +93,7 @@ export function DrawerContent(props: { class?: string; testID?: string; children
     >
       <View class="mx-auto h-1.5 w-12 rounded-full bg-zinc-200 dark:bg-zinc-800" />
       {props.children}
-    </View>
+    </MotionSurface>
   );
 }
 

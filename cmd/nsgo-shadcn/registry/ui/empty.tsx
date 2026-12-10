@@ -1,18 +1,19 @@
-import { cva } from "../lib/utils";
 import { Text, View } from "nsgo";
 import type { JSX } from "nsgo";
-import { cn } from "../lib/utils";
+import { Icon, ICON_PATHS, type IconName } from "../lib/icons";
+import { cn, cva } from "../lib/utils";
 
 export interface EmptyProps {
   title: string;
   description?: string;
-  icon?: string;
+  icon?: IconName | string;
   class?: string;
   testID?: string;
   children?: JSX.Element;
 }
 
 export function Empty(props: EmptyProps) {
+  const isKnownIcon = Boolean(props.icon && props.icon in ICON_PATHS);
   return (
     <View
       testID={props.testID}
@@ -22,7 +23,14 @@ export function Empty(props: EmptyProps) {
       )}
     >
       <If when={Boolean(props.icon)}>
-        <Text class="text-2xl">{props.icon}</Text>
+        <If
+          when={isKnownIcon}
+          else={<Text class="text-2xl">{props.icon}</Text>}
+        >
+          <View class="size-10 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-900">
+            <Icon name={props.icon as IconName} size={20} tone="muted" />
+          </View>
+        </If>
       </If>
       <Text class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
         {props.title}

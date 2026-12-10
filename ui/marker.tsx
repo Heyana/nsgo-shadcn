@@ -1,5 +1,6 @@
 import { Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon, type IconName } from "../lib/icons";
 import { cn, cva } from "../lib/utils";
 
 export type MarkerVariant = "default" | "border" | "separator";
@@ -32,7 +33,10 @@ export function Marker(props: { variant?: MarkerVariant; class?: string; childre
   );
 }
 
-export function MarkerIcon(props: { symbol?: string; class?: string; children?: JSX.Element }) {
+export function MarkerIcon(props: { icon?: IconName; symbol?: string; class?: string; children?: JSX.Element }) {
+  if (props.icon) {
+    return <Icon name={props.icon} size={12} tone="muted" class={props.class} />;
+  }
   return (
     <Text class={cn("text-xs text-zinc-400 dark:text-zinc-500", props.class)}>
       {props.symbol}

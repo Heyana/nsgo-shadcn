@@ -9,7 +9,7 @@ export function Skeleton(props: SkeletonProps) {
   return (
     <View
       class={cn(
-        "rounded-md bg-zinc-200/80 dark:bg-zinc-800/80",
+        "animate-pulse rounded-md bg-zinc-200/80 dark:bg-zinc-800/80",
         props.class,
       )}
     />

@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "nsgo";
+import { Icon } from "./lib/icons";
 import { CATEGORIES, createDemos } from "./showcase/catalog";
 import type { ComponentDemo } from "./showcase/catalog";
 import {
@@ -24,6 +25,7 @@ import {
   Button,
   CommandDialog,
   Kbd,
+  ModalHost,
   Separator,
   toast,
   Toaster,
@@ -108,9 +110,12 @@ function App() {
             onPress={() => commandOpen.set(true)}
             class="h-8 w-56 flex-row items-center justify-between rounded-md border border-zinc-200 bg-zinc-50/70 px-3 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800/80"
           >
-            <Text class="text-xs text-zinc-400 dark:text-zinc-500">
-              Search components...
-            </Text>
+            <View class="flex-row items-center gap-2">
+              <Icon name="search" size={13} tone="muted" />
+              <Text class="text-xs text-zinc-400 dark:text-zinc-500">
+                Search components...
+              </Text>
+            </View>
             <Kbd keys="⌘K" />
           </View>
 
@@ -145,9 +150,17 @@ function App() {
             testID="theme-mode-btn"
             variant="ghost"
             size="sm"
-            label={() => (colorScheme() === "dark" ? "Light" : "Dark")}
             onPress={toggleScheme}
-          />
+          >
+            <Icon
+              name={() => (colorScheme() === "dark" ? "sun" : "moon")}
+              size={14}
+              tone="muted"
+            />
+            <Text class="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              {() => (colorScheme() === "dark" ? "Light" : "Dark")}
+            </Text>
+          </Button>
         </View>
       </View>
 
@@ -331,9 +344,13 @@ function App() {
                         testID="nav-prev-btn"
                         variant="outline"
                         size="sm"
-                        label={`← ${prev.name}`}
                         onPress={() => selectDemo(prev.id)}
-                      />
+                      >
+                        <Icon name="arrow-left" size={13} tone="muted" />
+                        <Text class="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                          {prev.name}
+                        </Text>
+                      </Button>
                     ) : null}
                   </View>
                   <View>
@@ -342,9 +359,13 @@ function App() {
                         testID="nav-next-btn"
                         variant="outline"
                         size="sm"
-                        label={`${next.name} →`}
                         onPress={() => selectDemo(next.id)}
-                      />
+                      >
+                        <Text class="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                          {next.name}
+                        </Text>
+                        <Icon name="arrow-right" size={13} tone="muted" />
+                      </Button>
                     ) : null}
                   </View>
                 </View>
@@ -363,6 +384,8 @@ function App() {
         items={commandItems}
       />
 
+      {/* Global Imperative Modal Host & Toaster */}
+      <ModalHost />
       <Toaster />
     </View>
   );

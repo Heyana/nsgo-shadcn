@@ -1,6 +1,8 @@
 import { context, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Dialog as BaseDialog } from "nsgo/base";
+import { Icon } from "../lib/icons";
+import { MotionSurface } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 export type SheetSide = "right" | "left" | "bottom";
@@ -81,11 +83,19 @@ export function SheetClose(props: { onPress?: () => void; class?: string; childr
 
 export function SheetContent(props: {
   side?: SheetSide;
+  showCloseButton?: boolean;
   class?: string;
   testID?: string;
   children?: JSX.Element;
 }) {
+  const ctx = SheetCtx();
   const side = props.side ?? "right";
+  const preset =
+    side === "left"
+      ? "sheet-left"
+      : side === "bottom"
+        ? "sheet-bottom"
+        : "sheet-right";
   const borderClass =
     side === "bottom"
       ? "w-full rounded-t-2xl border-t"
@@ -94,16 +104,27 @@ export function SheetContent(props: {
         : "h-full w-full border-l";
 
   return (
-    <View
+    <MotionSurface
+      preset={preset}
       testID={props.testID}
       class={cn(
-        "gap-4 border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-950",
+        "relative gap-4 border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-950",
         borderClass,
         props.class,
       )}
     >
+      <If when={props.showCloseButton ?? true}>
+        <View
+          role="button"
+          accessibilityLabel="Close sheet"
+          onPress={() => ctx.setOpen(false)}
+          class="absolute right-4 top-4 size-7 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
+        >
+          <Icon name="x" size={14} tone="muted" />
+        </View>
+      </If>
       {props.children}
-    </View>
+    </MotionSurface>
   );
 }
 

@@ -1,6 +1,8 @@
 import type { JSX } from "nsgo";
 import { Scroll, signal, Text, View } from "nsgo";
 import { Input as BaseInput, Popover as BasePopover } from "nsgo/base";
+import { Icon } from "../lib/icons";
+import { MotionSurface } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
 export interface ComboboxOption {
@@ -70,18 +72,19 @@ export function Combobox(props: ComboboxProps) {
           >
             {selected()?.label ?? props.placeholder ?? "Select item..."}
           </Text>
-          <Text class="text-xs text-zinc-400">⇅</Text>
+          <Icon name="chevrons-up-down" size={14} tone="muted" />
         </View>
       }
     >
-      <View class="w-full">
-        <View class="border-b border-zinc-200 px-3 py-1.5 dark:border-zinc-800">
+      <MotionSurface preset="popover" class="w-full">
+        <View class="flex-row items-center gap-2 border-b border-zinc-200 px-3 py-1.5 dark:border-zinc-800">
+          <Icon name="search" size={14} tone="muted" />
           <BaseInput
             testID={props.testID ? `${props.testID}-search` : undefined}
             value={query()}
             onChange={(e) => query.set(e.value)}
             placeholder={props.searchPlaceholder ?? "Search options..."}
-            class="h-8 w-full bg-transparent text-sm text-zinc-950 dark:text-zinc-50"
+            class="h-8 flex-1 bg-transparent text-sm text-zinc-950 dark:text-zinc-50"
           />
         </View>
         <Scroll class="max-h-60">
@@ -123,9 +126,7 @@ export function Combobox(props: ComboboxProps) {
                         </If>
                       </View>
                       <If when={isSel()}>
-                        <Text class="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                          ✓
-                        </Text>
+                        <Icon name="check" size={14} />
                       </If>
                     </View>
                   );
@@ -134,7 +135,7 @@ export function Combobox(props: ComboboxProps) {
             </If>
           </View>
         </Scroll>
-      </View>
+      </MotionSurface>
     </BasePopover>
   );
 }
@@ -202,7 +203,7 @@ export function ComboboxItem(props: { label?: string; selected?: boolean; onPres
       </If>
       {props.children}
       <If when={Boolean(props.selected)}>
-        <Text class="text-xs text-zinc-900 dark:text-zinc-100">✓</Text>
+        <Icon name="check" size={14} />
       </If>
     </View>
   );
@@ -232,8 +233,8 @@ export function ComboboxChip(props: { label?: string; onRemove?: () => void; cla
       </If>
       {props.children}
       <If when={Boolean(props.onRemove)}>
-        <View role="button" onPress={props.onRemove} class="px-0.5">
-          <Text class="text-xs text-zinc-500">×</Text>
+        <View role="button" onPress={props.onRemove} class="p-0.5">
+          <Icon name="x" size={11} tone="muted" />
         </View>
       </If>
     </View>

@@ -1,4 +1,5 @@
 import { View } from "nsgo";
+import { useSpringValue } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
@@ -14,6 +15,11 @@ export interface SwitchProps {
 export function Switch(props: SwitchProps) {
   const isOn = () => Boolean(resolve(props.checked));
   const isDisabled = () => Boolean(resolve(props.disabled));
+  const thumbX = useSpringValue(() => (isOn() ? 16 : 0), {
+    stiffness: 460,
+    damping: 28,
+    mass: 0.8,
+  });
 
   return (
     <View
@@ -32,11 +38,8 @@ export function Switch(props: SwitchProps) {
       )}
     >
       <View
-        class="size-4 rounded-full bg-white shadow-xs transition-transform duration-200 ease-out dark:bg-zinc-950"
-        classList={{
-          "translate-x-4": isOn(),
-          "translate-x-0": !isOn(),
-        }}
+        class="size-4 rounded-full bg-white shadow-xs dark:bg-zinc-950"
+        style={{ transform: [{ translateX: thumbX }] }}
       />
     </View>
   );

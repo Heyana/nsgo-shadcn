@@ -1,4 +1,6 @@
 import { LayoutAnimation, signal, Text, View } from "nsgo";
+import { Icon } from "../lib/icons";
+import { MotionSurface } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 export type ToastVariant = "default" | "success" | "destructive";
@@ -47,6 +49,7 @@ export function Toaster(props: { class?: string }) {
     <If when={toasts().length > 0}>
       <View
         testID="toaster"
+        style={{ pointerEvents: "box-none" }}
         class={cn(
           "absolute bottom-4 right-4 z-50 w-80 max-w-full gap-2",
           props.class,
@@ -54,7 +57,8 @@ export function Toaster(props: { class?: string }) {
       >
         <Each of={toasts()} key={(t) => t.id}>
           {(item) => (
-            <View
+            <MotionSurface
+              preset="toast"
               testID={`toast-${item().id}`}
               class={cn(
                 "flex-row items-start justify-between gap-3 rounded-lg border p-3.5 shadow-lg",
@@ -90,21 +94,19 @@ export function Toaster(props: { class?: string }) {
                 </If>
               </View>
               <View
+                role="button"
+                accessibilityLabel="Dismiss toast"
                 onPress={() => dismissToast(item().id)}
-                class="rounded px-1.5 py-0.5 hover:bg-black/10"
+                class="size-6 items-center justify-center rounded hover:bg-black/10 dark:hover:bg-white/10"
               >
-                <Text
-                  class={cn(
-                    "text-xs font-medium",
-                    item().variant === "destructive"
-                      ? "text-white/90"
-                      : "text-zinc-400",
-                  )}
-                >
-                  ✕
-                </Text>
+                <Icon
+                  name="x"
+                  size={13}
+                  color={item().variant === "destructive" ? "#ffffff" : undefined}
+                  tone={item().variant === "destructive" ? "default" : "muted"}
+                />
               </View>
-            </View>
+            </MotionSurface>
           )}
         </Each>
       </View>

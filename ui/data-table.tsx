@@ -1,5 +1,6 @@
 import { signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
+import { Icon } from "../lib/icons";
 import { cn } from "../lib/utils";
 import { Input } from "./input";
 import { Checkbox } from "./checkbox";
@@ -126,9 +127,17 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
                   {col().header}
                 </Text>
                 <If when={Boolean(col().sortable)}>
-                  <Text class="text-[10px] text-zinc-400">
-                    {sortKey() === col().key ? (sortDir() === "asc" ? "↑" : "↓") : "⇅"}
-                  </Text>
+                  <Icon
+                    name={() =>
+                      sortKey() === col().key
+                        ? sortDir() === "asc"
+                          ? "arrow-up"
+                          : "arrow-down"
+                        : "arrow-up-down"
+                    }
+                    size={12}
+                    tone="muted"
+                  />
                 </If>
               </View>
             )}

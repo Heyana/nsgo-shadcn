@@ -1,5 +1,6 @@
 import type { JSX } from "nsgo";
 import { Text, View } from "nsgo";
+import { Icon } from "../lib/icons";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
@@ -25,12 +26,13 @@ export function Pagination(props: PaginationProps) {
           if (cur() > 1) props.onPageChange?.(cur() - 1);
         }}
         class={cn(
-          "h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800",
+          "h-8 flex-row items-center justify-center gap-1 rounded-md border border-zinc-200 px-2.5 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800",
           cur() <= 1 && "opacity-40",
         )}
       >
+        <Icon name="chevron-left" size={13} />
         <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-          ← Prev
+          Prev
         </Text>
       </View>
 
@@ -71,13 +73,14 @@ export function Pagination(props: PaginationProps) {
           if (cur() < total()) props.onPageChange?.(cur() + 1);
         }}
         class={cn(
-          "h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800",
+          "h-8 flex-row items-center justify-center gap-1 rounded-md border border-zinc-200 px-2.5 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800",
           cur() >= total() && "opacity-40",
         )}
       >
         <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-          Next →
+          Next
         </Text>
+        <Icon name="chevron-right" size={13} />
       </View>
     </View>
   );
@@ -119,16 +122,18 @@ export function PaginationLink(props: {
 
 export function PaginationPrevious(props: { onPress?: () => void; class?: string }) {
   return (
-    <PaginationLink onPress={props.onPress} class={cn("px-2.5", props.class)}>
-      ‹ Previous
+    <PaginationLink onPress={props.onPress} class={cn("flex-row gap-1 px-2.5", props.class)}>
+      <Icon name="chevron-left" size={13} />
+      <Text class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Previous</Text>
     </PaginationLink>
   );
 }
 
 export function PaginationNext(props: { onPress?: () => void; class?: string }) {
   return (
-    <PaginationLink onPress={props.onPress} class={cn("px-2.5", props.class)}>
-      Next ›
+    <PaginationLink onPress={props.onPress} class={cn("flex-row gap-1 px-2.5", props.class)}>
+      <Text class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Next</Text>
+      <Icon name="chevron-right" size={13} />
     </PaginationLink>
   );
 }
@@ -136,7 +141,7 @@ export function PaginationNext(props: { onPress?: () => void; class?: string }) 
 export function PaginationEllipsis(props: { class?: string }) {
   return (
     <View class={cn("size-8 items-center justify-center", props.class)}>
-      <Text class="text-xs text-zinc-400">…</Text>
+      <Icon name="more-horizontal" size={14} tone="muted" />
     </View>
   );
 }

@@ -8,7 +8,7 @@ import (
 	"github.com/nsgo-dev/nsgo-tsx/compiler"
 )
 
-//go:embed App.tsx nsgo.yaml lib/*.ts theme/*.ts ui/*.tsx ui/*.ts showcase/*.tsx
+//go:embed App.tsx nsgo.yaml lib/*.ts lib/*.tsx theme/*.ts ui/*.tsx ui/*.ts showcase/*.tsx
 var src embed.FS
 
 // Root is the showcase app mounted from App.tsx.
