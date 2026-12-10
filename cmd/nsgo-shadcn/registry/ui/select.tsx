@@ -1,4 +1,4 @@
-import { signal, Text, View } from "nsgo";
+import { Scroll, signal, Text, View } from "nsgo";
 import { Dialog as BaseDialog } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
@@ -61,7 +61,9 @@ export function Select(props: SelectProps) {
         backdropClass="bg-black/35"
         class="self-center my-auto w-72 max-w-[90%]"
       >
-        <View class="w-full gap-1 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+        <View class="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+          <Scroll class="max-h-64">
+            <View class="gap-1 p-1.5">
           <Each of={props.options} key={(opt) => opt.value}>
             {(opt) => {
               const isSelected = () => current() === opt().value;
@@ -98,6 +100,8 @@ export function Select(props: SelectProps) {
               );
             }}
           </Each>
+            </View>
+          </Scroll>
         </View>
       </BaseDialog>
     </View>

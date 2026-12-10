@@ -11,7 +11,7 @@ export type BadgeVariant =
   | "success";
 
 const badgeVariants = cva(
-  "flex-row items-center justify-center rounded-md border px-2 py-0.5",
+  "self-start flex-row items-center justify-center rounded-md border px-2 py-0.5",
   {
     variants: {
       variant: {

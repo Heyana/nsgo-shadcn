@@ -32,7 +32,7 @@ export interface ToggleProps {
   onPressedChange?: (pressed: boolean) => void;
   variant?: ToggleVariant;
   size?: ToggleSize;
-  label?: string;
+  label?: MaybeAccessor<string>;
   disabled?: MaybeAccessor<boolean>;
   class?: string;
   testID?: string;
@@ -60,7 +60,7 @@ export function Toggle(props: ToggleProps) {
         props.class,
       )}
     >
-      <If when={Boolean(props.label)}>
+      <If when={props.label !== undefined}>
         <Text
           class={cn(
             "text-xs font-medium",
@@ -69,7 +69,7 @@ export function Toggle(props: ToggleProps) {
               : "text-zinc-600 dark:text-zinc-400",
           )}
         >
-          {props.label}
+          {resolve(props.label!)}
         </Text>
       </If>
       {props.children}

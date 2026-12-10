@@ -1,4 +1,4 @@
-import { signal, Text, View } from "nsgo";
+import { Scroll, signal, Text, View } from "nsgo";
 import { Dialog as BaseDialog, Input as BaseInput } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 
@@ -83,7 +83,8 @@ export function Combobox(props: ComboboxProps) {
               class="h-8 w-full bg-transparent text-sm text-zinc-950 dark:text-zinc-50"
             />
           </View>
-          <View class="max-h-64 gap-1 p-1.5">
+          <Scroll class="max-h-64">
+            <View class="gap-1 p-1.5">
             <If
               when={filtered().length > 0}
               else={
@@ -130,7 +131,8 @@ export function Combobox(props: ComboboxProps) {
                 }}
               </Each>
             </If>
-          </View>
+            </View>
+          </Scroll>
         </View>
       </BaseDialog>
     </View>

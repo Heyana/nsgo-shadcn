@@ -175,11 +175,11 @@ export function createDemos(onOpenCommand: () => void): ComponentDemo[] {
               label={() => (btnCount() > 0 ? `Primary (${btnCount()})` : "Button")}
               onPress={() => btnCount.update((n) => n + 1)}
             />
-            <Button variant="secondary" label="Secondary" />
-            <Button variant="outline" label="Outline" />
-            <Button variant="ghost" label="Ghost" />
-            <Button variant="destructive" label="Destructive" />
-            <Button variant="link" label="Link" />
+            <Button variant="secondary" label="Secondary" onPress={() => toast({ title: "Secondary clicked" })} />
+            <Button variant="outline" label="Outline" onPress={() => toast({ title: "Outline clicked" })} />
+            <Button variant="ghost" label="Ghost" onPress={() => toast({ title: "Ghost clicked" })} />
+            <Button variant="destructive" label="Destructive" onPress={() => toast({ title: "Destructive action", variant: "destructive" })} />
+            <Button variant="link" label="Link" onPress={() => toast({ title: "Link opened" })} />
           </View>
           <Separator />
           <View class="flex-row flex-wrap items-center justify-center gap-3">
@@ -208,7 +208,7 @@ export function createDemos(onOpenCommand: () => void): ComponentDemo[] {
             variant="outline"
             pressed={toggleBold}
             onPressedChange={(v) => toggleBold.set(v)}
-            label={toggleBold() ? "B  Bold" : "B  Normal"}
+            label={() => (toggleBold() ? "B  Bold" : "B  Normal")}
           />
           <Toggle
             variant="default"
@@ -334,7 +334,7 @@ export function createDemos(onOpenCommand: () => void): ComponentDemo[] {
             onCheckedChange={(v) => switchOn.set(v)}
           />
           <Text class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-            Airplane Mode ({switchOn() ? "On" : "Off"})
+            {() => `Airplane Mode (${switchOn() ? "On" : "Off"})`}
           </Text>
         </View>
       ),
@@ -421,7 +421,7 @@ export function createDemos(onOpenCommand: () => void): ComponentDemo[] {
           <View class="flex-row items-center justify-between">
             <Text class="text-xs text-zinc-500">Volume</Text>
             <Text class="font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100">
-              {sliderVal()}%
+              {() => `${sliderVal()}%`}
             </Text>
           </View>
           <Slider
@@ -514,7 +514,7 @@ const form = createForm(
             value={calDate}
             onValueChange={(d) => calDate.set(d)}
           />
-          <Text class="font-mono text-xs text-zinc-500">Selected: {calDate()}</Text>
+          <Text class="font-mono text-xs text-zinc-500">{() => `Selected: ${calDate()}`}</Text>
         </View>
       ),
     },
@@ -575,7 +575,7 @@ const form = createForm(
             </View>
           </CardContent>
           <CardFooter class="justify-between">
-            <Button variant="outline" label="Cancel" />
+            <Button variant="outline" label="Cancel" onPress={() => toast({ title: "Cancelled" })} />
             <Button label="Deploy" onPress={() => toast({ title: "Deployed", variant: "success" })} />
           </CardFooter>
         </Card>
@@ -852,7 +852,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
         <View class="w-full max-w-sm gap-3">
           <Progress value={progVal} />
           <View class="flex-row items-center justify-between">
-            <Text class="font-mono text-xs text-zinc-500">{progVal()}%</Text>
+            <Text class="font-mono text-xs text-zinc-500">{() => `${progVal()}%`}</Text>
             <View class="flex-row gap-2">
               <Button size="sm" variant="outline" label="+15%" onPress={() => progVal.update((v) => Math.min(100, v + 15))} />
               <Button size="sm" variant="ghost" label="Reset" onPress={() => progVal.set(33)} />
@@ -1067,7 +1067,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
           items={[
             { id: "profile", label: "Profile", shortcut: "⇧⌘P", onSelect: () => toast({ title: "Profile" }) },
             { id: "billing", label: "Billing", shortcut: "⌘B", onSelect: () => toast({ title: "Billing" }) },
-            { id: "status", label: "Status Bar", checked: showStatus(), onSelect: () => showStatus.update((v) => !v) },
+            { id: "status", label: "Status Bar", checked: showStatus, onSelect: () => showStatus.update((v) => !v) },
             { id: "sep", separator: true },
             { id: "logout", label: "Log out", shortcut: "⇧⌘Q", destructive: true, onSelect: () => toast({ title: "Logged out" }) },
           ]}
@@ -1159,9 +1159,9 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       usage: `import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "./ui";`,
       render: () => (
         <Breadcrumb>
-          <BreadcrumbItem><BreadcrumbLink label="Home" /></BreadcrumbItem>
+          <BreadcrumbItem><BreadcrumbLink label="Home" onPress={() => toast({ title: "Navigated to Home" })} /></BreadcrumbItem>
           <BreadcrumbSeparator />
-          <BreadcrumbItem><BreadcrumbLink label="Components" /></BreadcrumbItem>
+          <BreadcrumbItem><BreadcrumbLink label="Components" onPress={() => toast({ title: "Navigated to Components" })} /></BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem><BreadcrumbPage label="Breadcrumb" /></BreadcrumbItem>
         </Breadcrumb>
@@ -1183,7 +1183,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
             totalPages={5}
             onPageChange={(p) => pageNum.set(p)}
           />
-          <Text class="font-mono text-xs text-zinc-400">Page {pageNum()} of 5</Text>
+          <Text class="font-mono text-xs text-zinc-400">{() => `Page ${pageNum()} of 5`}</Text>
         </View>
       ),
     },
@@ -1196,9 +1196,9 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       render: () => (
         <Menubar
           menus={[
-            { id: "file", label: "File", items: [{ id: "new", label: "New Tab", shortcut: "⌘T" }, { id: "win", label: "New Window", shortcut: "⌘N" }] },
-            { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", shortcut: "⌘Z" }, { id: "redo", label: "Redo", shortcut: "⇧⌘Z" }] },
-            { id: "view", label: "View", items: [{ id: "reload", label: "Reload", shortcut: "⌘R" }] },
+            { id: "file", label: "File", items: [{ id: "new", label: "New Tab", shortcut: "⌘T", onSelect: () => toast({ title: "New Tab" }) }, { id: "win", label: "New Window", shortcut: "⌘N", onSelect: () => toast({ title: "New Window" }) }] },
+            { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", shortcut: "⌘Z", onSelect: () => toast({ title: "Undo" }) }, { id: "redo", label: "Redo", shortcut: "⇧⌘Z", onSelect: () => toast({ title: "Redo" }) }] },
+            { id: "view", label: "View", items: [{ id: "reload", label: "Reload", shortcut: "⌘R", onSelect: () => toast({ title: "Reloaded" }) }] },
           ]}
         />
       ),

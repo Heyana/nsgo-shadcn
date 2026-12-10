@@ -112,9 +112,13 @@ export function Button(props: ButtonProps) {
         props.accessibilityLabel ??
         (props.label !== undefined ? resolve(props.label) : undefined)
       }
-      onPress={() => {
-        if (!isDisabled()) props.onPress?.();
-      }}
+      onPress={
+        props.onPress
+          ? () => {
+              if (!isDisabled()) props.onPress?.();
+            }
+          : undefined
+      }
       class={containerClass()}
     >
       <If when={Boolean(resolve(props.loading))}>

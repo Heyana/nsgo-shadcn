@@ -4,15 +4,16 @@ import { currentTheme } from "../theme/tokens";
 
 export interface PaginationProps {
   page: MaybeAccessor<number>;
-  totalPages: number;
+  totalPages: MaybeAccessor<number>;
   onPageChange?: (page: number) => void;
   class?: string;
   testID?: string;
 }
 
 export function Pagination(props: PaginationProps) {
-  const cur = () => Math.max(1, Math.min(props.totalPages, resolve(props.page)));
-  const pages = Array.from({ length: props.totalPages }, (_, i) => i + 1);
+  const total = () => Math.max(1, resolve(props.totalPages));
+  const cur = () => Math.max(1, Math.min(total(), resolve(props.page)));
+  const pages = () => Array.from({ length: total() }, (_, i) => i + 1);
 
   return (
     <View testID={props.testID} class={cn("flex-row items-center gap-1", props.class)}>
@@ -32,7 +33,7 @@ export function Pagination(props: PaginationProps) {
         </Text>
       </View>
 
-      <Each of={pages} key={(p) => p}>
+      <Each of={pages()} key={(p) => p}>
         {(p) => {
           const active = () => cur() === p();
           return (
@@ -66,11 +67,11 @@ export function Pagination(props: PaginationProps) {
         testID={props.testID ? `${props.testID}-next` : undefined}
         role="button"
         onPress={() => {
-          if (cur() < props.totalPages) props.onPageChange?.(cur() + 1);
+          if (cur() < total()) props.onPageChange?.(cur() + 1);
         }}
         class={cn(
           "h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800",
-          cur() >= props.totalPages && "opacity-40",
+          cur() >= total() && "opacity-40",
         )}
       >
         <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-300">

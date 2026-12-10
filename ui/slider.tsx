@@ -36,7 +36,8 @@ export function Slider(props: SliderProps) {
     props.onValueChange?.(next);
   };
 
-  const stops = [0, 25, 50, 75, 100];
+  // 21 fine-grained interactive stops (0%, 5%, ..., 100%)
+  const stops = Array.from({ length: 21 }, (_, i) => i * 5);
 
   return (
     <View
@@ -57,8 +58,9 @@ export function Slider(props: SliderProps) {
           </View>
         </If>
 
-        <View class="relative h-5 flex-1 justify-center">
-          <View class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+        <View class="relative h-6 flex-1 justify-center">
+          {/* Track + Filled Bar + Exact-Aligned Thumb */}
+          <View class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
             <View
               class={cn(
                 "h-full rounded-full transition-all duration-150",
@@ -67,28 +69,27 @@ export function Slider(props: SliderProps) {
               style={{ width: `${pct()}%` }}
             />
           </View>
-          {/* Quick interactive stop rail */}
-          <View class="absolute inset-0 flex-row items-center justify-between">
+
+          {/* Thumb positioned strictly at pct()% */}
+          <View
+            class="absolute inset-0 flex-row items-center"
+            style={{ paddingLeft: `${Math.max(0, Math.min(92, pct() - 3))}%` }}
+          >
+            <View class="size-4 rounded-full border-2 border-zinc-900 bg-white shadow-sm transition-all duration-150 dark:border-zinc-100 dark:bg-zinc-950" />
+          </View>
+
+          {/* Interactive hit rail across the full track */}
+          <View class="absolute inset-0 flex-row items-center">
             <Each of={stops} key={(s) => s}>
               {(s) => {
                 const targetVal = Math.round(min + ((max - min) * s()) / 100);
-                const isThumbNear = () => Math.abs(pct() - s()) <= 12;
                 return (
                   <View
                     onPress={() => {
                       if (!isDisabled()) props.onValueChange?.(targetVal);
                     }}
-                    class="size-5 items-center justify-center"
-                  >
-                    <View
-                      class={cn(
-                        "rounded-full transition-all duration-150",
-                        isThumbNear()
-                          ? "size-4 border-2 border-zinc-900 bg-white shadow-sm dark:border-zinc-100 dark:bg-zinc-950"
-                          : "size-1.5 bg-transparent hover:bg-zinc-400/50",
-                      )}
-                    />
-                  </View>
+                    class="h-full flex-1"
+                  />
                 );
               }}
             </Each>

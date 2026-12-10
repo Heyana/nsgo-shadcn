@@ -187,7 +187,7 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
           <Pagination
             testID={props.testID ? `${props.testID}-pager` : undefined}
             page={page}
-            totalPages={totalPages()}
+            totalPages={totalPages}
             onPageChange={(p) => page.set(p)}
           />
         </View>
