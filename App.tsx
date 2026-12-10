@@ -191,8 +191,7 @@ function App() {
           </View>
 
           {/* Theme Preset Switcher */}
-          <Card>
-            <CardContent class="flex-row flex-wrap items-center justify-between gap-3 py-3.5">
+          <Card class="flex-row flex-wrap items-center justify-between gap-3 px-5 py-3.5">
               <View class="flex-row items-center gap-2">
                 <Text class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   Theme Accent
@@ -229,7 +228,6 @@ function App() {
                   <Badge variant="secondary" label="Goja Ready" />
                 </Tooltip>
               </View>
-            </CardContent>
           </Card>
 
           {/* Main Tabbed Showcase */}
