@@ -1,48 +1,42 @@
-import { LayoutAnimation, signal, Text, View } from "nsgo";
+import {
+  ResizablePanel as BaseResizablePanel,
+  ResizablePanelGroup as BaseResizablePanelGroup,
+} from "nsgo/base";
 import type { JSX } from "nsgo";
 import { cn } from "../lib/utils";
 
 export interface ResizableSplitProps {
   left: JSX.Element;
   right: JSX.Element;
+  axis?: "horizontal" | "vertical";
   defaultRatio?: number;
+  minSize?: number;
   class?: string;
   testID?: string;
 }
 
-const RATIOS = [35, 50, 65];
-
 export function ResizableSplit(props: ResizableSplitProps) {
-  const ratio = signal(props.defaultRatio ?? 50);
-
-  const cycleRatio = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
-    const idx = RATIOS.indexOf(ratio());
-    ratio.set(RATIOS[(idx + 1) % RATIOS.length]);
-  };
+  const leftSize = props.defaultRatio ?? 50;
+  const rightSize = 100 - leftSize;
+  const min = props.minSize ?? 20;
 
   return (
-    <View
+    <BaseResizablePanelGroup
       testID={props.testID}
+      axis={props.axis ?? "horizontal"}
       class={cn(
-        "w-full flex-row overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
+        "w-full overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
         props.class,
       )}
+      handleClass="w-px bg-zinc-200 hover:bg-zinc-400 dark:bg-zinc-800 dark:hover:bg-zinc-600"
+      handleThumbClass="h-6 w-1 rounded-full bg-zinc-300 dark:bg-zinc-700"
     >
-      <View style={{ width: `${ratio()}%` }} class="p-4">
+      <BaseResizablePanel size={leftSize} minSize={min} class="p-4">
         {props.left}
-      </View>
-
-      <View
-        testID={props.testID ? `${props.testID}-handle` : undefined}
-        role="button"
-        onPress={cycleRatio}
-        class="w-3 items-center justify-center border-x border-zinc-200 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-      >
-        <Text class="text-[10px] font-bold text-zinc-400">⋮</Text>
-      </View>
-
-      <View class="flex-1 p-4">{props.right}</View>
-    </View>
+      </BaseResizablePanel>
+      <BaseResizablePanel size={rightSize} minSize={min} class="p-4">
+        {props.right}
+      </BaseResizablePanel>
+    </BaseResizablePanelGroup>
   );
 }

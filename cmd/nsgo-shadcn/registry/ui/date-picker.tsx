@@ -1,5 +1,5 @@
 import { signal, Text, View } from "nsgo";
-import { Dialog as BaseDialog } from "nsgo/base";
+import { Popover as BasePopover } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { Calendar } from "./calendar";
 
@@ -16,49 +16,48 @@ export function DatePicker(props: DatePickerProps) {
   const current = () => resolve(props.value);
 
   return (
-    <View class="w-full">
-      <View
-        testID={props.testID}
-        role="button"
-        onPress={() => open.set(true)}
-        class={cn(
-          "h-9 w-full flex-row items-center justify-between rounded-md border border-zinc-200 bg-white px-3 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900",
-          props.class,
-        )}
-      >
-        <Text
+    <BasePopover
+      testID={props.testID ? `${props.testID}-popover` : undefined}
+      open={open()}
+      onPress
+      placement="bottom"
+      align="start"
+      offset={6}
+      closeOnPressOutside
+      closeOnEscape
+      onOpenChange={(e) => open.set(e.open)}
+      popupClass="rounded-xl shadow-md"
+      trigger={
+        <View
+          testID={props.testID}
+          role="button"
           class={cn(
-            "font-mono text-xs",
-            current()
-              ? "text-zinc-950 dark:text-zinc-50"
-              : "text-zinc-400 dark:text-zinc-500",
+            "h-9 w-full flex-row items-center justify-between rounded-md border border-zinc-200 bg-white px-3 shadow-xs transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900",
+            props.class,
           )}
         >
-          {current() || (props.placeholder ?? "Pick a date")}
-        </Text>
-        <Text class="text-xs text-zinc-400">📅</Text>
-      </View>
-
-      <BaseDialog
-        testID={props.testID ? `${props.testID}-dialog` : undefined}
-        backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
-        open={open()}
-        animation="fade"
-        closeOnBackdropPress
-        closeOnEscape
-        onOpenChange={(e) => open.set(e.open)}
-        backdropClass="bg-black/30"
-        class="self-center my-auto w-72 max-w-[92%]"
-      >
-        <Calendar
-          testID={props.testID ? `${props.testID}-cal` : undefined}
-          value={props.value}
-          onValueChange={(iso) => {
-            props.onValueChange?.(iso);
-            open.set(false);
-          }}
-        />
-      </BaseDialog>
-    </View>
+          <Text
+            class={cn(
+              "font-mono text-xs",
+              current()
+                ? "text-zinc-950 dark:text-zinc-50"
+                : "text-zinc-400 dark:text-zinc-500",
+            )}
+          >
+            {current() || (props.placeholder ?? "Pick a date")}
+          </Text>
+          <Text class="text-xs text-zinc-400">📅</Text>
+        </View>
+      }
+    >
+      <Calendar
+        testID={props.testID ? `${props.testID}-cal` : undefined}
+        value={props.value}
+        onValueChange={(iso) => {
+          props.onValueChange?.(iso);
+          open.set(false);
+        }}
+      />
+    </BasePopover>
   );
 }

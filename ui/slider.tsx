@@ -1,4 +1,4 @@
-import { Text, View } from "nsgo";
+import { Slider as BaseSlider } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { currentTheme } from "../theme/tokens";
 
@@ -9,7 +9,6 @@ export interface SliderProps {
   step?: number;
   onValueChange?: (value: number) => void;
   disabled?: MaybeAccessor<boolean>;
-  showControls?: boolean;
   class?: string;
   testID?: string;
 }
@@ -17,98 +16,30 @@ export interface SliderProps {
 export function Slider(props: SliderProps) {
   const min = props.min ?? 0;
   const max = props.max ?? 100;
-  const step = props.step ?? 5;
+  const step = props.step ?? 1;
   const isDisabled = () => Boolean(resolve(props.disabled));
-
   const current = () => {
     const raw = resolve(props.value);
     return Math.max(min, Math.min(max, raw));
   };
 
-  const pct = () => {
-    if (max <= min) return 0;
-    return Math.round(((current() - min) / (max - min)) * 100);
-  };
-
-  const nudge = (delta: number) => {
-    if (isDisabled()) return;
-    const next = Math.max(min, Math.min(max, current() + delta));
-    props.onValueChange?.(next);
-  };
-
-  // 21 fine-grained interactive stops (0%, 5%, ..., 100%)
-  const stops = Array.from({ length: 21 }, (_, i) => i * 5);
-
   return (
-    <View
+    <BaseSlider
       testID={props.testID}
-      class={cn("w-full gap-2", isDisabled() && "opacity-50", props.class)}
-    >
-      <View class="flex-row items-center gap-2.5">
-        <If when={props.showControls !== false}>
-          <View
-            testID={props.testID ? `${props.testID}-dec` : undefined}
-            role="button"
-            onPress={() => nudge(-step)}
-            class="size-7 items-center justify-center rounded-md border border-zinc-200 bg-white hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800"
-          >
-            <Text class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-              −
-            </Text>
-          </View>
-        </If>
-
-        <View class="relative h-6 flex-1 justify-center">
-          {/* Track + Filled Bar + Exact-Aligned Thumb */}
-          <View class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
-            <View
-              class={cn(
-                "h-full rounded-full transition-all duration-150",
-                currentTheme().primaryBg,
-              )}
-              style={{ width: `${pct()}%` }}
-            />
-          </View>
-
-          {/* Thumb positioned strictly at pct()% */}
-          <View
-            class="absolute inset-0 flex-row items-center"
-            style={{ paddingLeft: `${Math.max(0, Math.min(92, pct() - 3))}%` }}
-          >
-            <View class="size-4 rounded-full border-2 border-zinc-900 bg-white shadow-sm transition-all duration-150 dark:border-zinc-100 dark:bg-zinc-950" />
-          </View>
-
-          {/* Interactive hit rail across the full track */}
-          <View class="absolute inset-0 flex-row items-center">
-            <Each of={stops} key={(s) => s}>
-              {(s) => {
-                const targetVal = Math.round(min + ((max - min) * s()) / 100);
-                return (
-                  <View
-                    onPress={() => {
-                      if (!isDisabled()) props.onValueChange?.(targetVal);
-                    }}
-                    class="h-full flex-1"
-                  />
-                );
-              }}
-            </Each>
-          </View>
-        </View>
-
-        <If when={props.showControls !== false}>
-          <View
-            testID={props.testID ? `${props.testID}-inc` : undefined}
-            role="button"
-            onPress={() => nudge(step)}
-            class="size-7 items-center justify-center rounded-md border border-zinc-200 bg-white hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800"
-          >
-            <Text class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-              +
-            </Text>
-          </View>
-        </If>
-      </View>
-    </View>
+      thumbTestID={props.testID ? `${props.testID}-thumb` : undefined}
+      value={current()}
+      min={min}
+      max={max}
+      step={step}
+      disabled={isDisabled()}
+      onChange={(e) => {
+        const next = Array.isArray(e.value) ? e.value[0] : e.value;
+        props.onValueChange?.(Math.round(next));
+      }}
+      class={cn("w-full", isDisabled() && "opacity-50", props.class)}
+      trackClass="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800"
+      rangeClass={cn("h-1.5 rounded-full", currentTheme().primaryBg)}
+      thumbClass="size-4 rounded-full border-2 border-zinc-900 bg-white shadow-sm dark:border-zinc-100 dark:bg-zinc-950"
+    />
   );
 }

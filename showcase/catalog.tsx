@@ -1012,14 +1012,17 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       description: "Displays rich content in a portal, triggered by a button.",
       usage: `import { Popover } from "./ui";`,
       render: () => (
-        <View>
-          <Button variant="outline" label="Open Popover" onPress={() => popOpen.set(true)} />
-          <Popover open={popOpen} onOpenChange={(v) => popOpen.set(v)} title="Dimensions">
-            <Text class="text-xs text-zinc-500">Set the dimensions for the layer.</Text>
-            <Input placeholder="Width: 100%" />
-            <Button size="sm" label="Done" onPress={() => popOpen.set(false)} />
-          </Popover>
-        </View>
+        <Popover
+          testID="demo-popover"
+          open={popOpen}
+          onOpenChange={(v) => popOpen.set(v)}
+          title="Dimensions"
+          trigger={<Button variant="outline" label="Open Popover" />}
+        >
+          <Text class="text-xs text-zinc-500">Set the dimensions for the layer.</Text>
+          <Input placeholder="Width: 100%" />
+          <Button size="sm" label="Done" onPress={() => popOpen.set(false)} />
+        </Popover>
       ),
     },
     {
@@ -1091,7 +1094,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
           ]}
         >
           <View class="h-32 w-72 items-center justify-center rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700">
-            <Text class="text-xs text-zinc-500">Click or Long-Press here</Text>
+            <Text class="text-xs text-zinc-500">Right-click here</Text>
           </View>
         </ContextMenu>
       ),

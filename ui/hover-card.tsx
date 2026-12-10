@@ -1,28 +1,33 @@
 import { View } from "nsgo";
 import type { JSX } from "nsgo";
-import { Tooltip as BaseTooltip } from "nsgo/base";
+import { HoverCard as BaseHoverCard } from "nsgo/base";
 import { cn } from "../lib/utils";
 
 export interface HoverCardProps {
   trigger: JSX.Element;
   placement?: "top" | "bottom" | "left" | "right";
-  delay?: number;
+  align?: "start" | "center" | "end";
+  openDelay?: number;
+  closeDelay?: number;
   class?: string;
   children?: JSX.Element;
 }
 
 export function HoverCard(props: HoverCardProps) {
   return (
-    <BaseTooltip
+    <BaseHoverCard
       trigger={props.trigger}
       placement={props.placement ?? "bottom"}
-      delay={props.delay ?? 250}
+      align={props.align ?? "center"}
+      offset={8}
+      openDelay={props.openDelay ?? 200}
+      closeDelay={props.closeDelay ?? 150}
       popupClass={cn(
-        "w-64 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950",
+        "w-64 rounded-lg border border-zinc-200 bg-white p-4 shadow-md dark:border-zinc-800 dark:bg-zinc-950",
         props.class,
       )}
     >
       <View class="gap-1.5">{props.children}</View>
-    </BaseTooltip>
+    </BaseHoverCard>
   );
 }

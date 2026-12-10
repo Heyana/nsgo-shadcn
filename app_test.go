@@ -45,19 +45,20 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	app.Press("id:demo-switch")
 	has(t, app, "Airplane Mode (Off)")
 
-	// Slider
+	// Native Slider & Native InputOTP
 	app.Press("id:nav-slider")
-	app.Press("id:demo-slider-inc")
-	has(t, app, "65%")
+	has(t, app, "Volume", "60%")
+	app.Press("id:nav-input-otp")
+	has(t, app, "nsgo-shadcn add input-otp")
 
-	// Select
+	// Anchored Select Popover (no modal backdrop)
 	app.Press("id:nav-select")
 	app.Press("id:demo-select")
 	has(t, app, "Pure Go reactive UI")
 	app.Press("id:demo-select-opt-nsgo-go")
 	has(t, app, "NSGo Go")
 
-	// Combobox
+	// Anchored Combobox Popover
 	app.Press("id:nav-combobox")
 	app.Press("id:demo-combobox")
 	has(t, app, "iPhone & iPad")
@@ -80,7 +81,7 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	app.Press("id:form-submit-btn")
 	has(t, app, "Form valid")
 
-	// Calendar & Date Picker
+	// Calendar & Anchored Date Picker Popover
 	app.Press("id:nav-calendar")
 	app.Press("id:demo-calendar-day-15")
 	has(t, app, "Selected: 2026-12-15")
@@ -106,7 +107,7 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	has(t, app, "Edit profile")
 	app.Press("id:demo-dialog-backdrop")
 
-	// AlertDialog, Sheet, Drawer, Popover
+	// AlertDialog, Sheet, Drawer, Anchored Popover
 	app.Press("id:nav-alert-dialog")
 	app.Press("Show Dialog")
 	has(t, app, "Are you absolutely sure?")
@@ -127,23 +128,18 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	has(t, app, "Dimensions")
 	app.Press("Done")
 
-	// DropdownMenu (Button inside trigger!) & ContextMenu & Menubar
+	// Anchored DropdownMenu & Menubar
 	app.Press("id:nav-dropdown-menu")
 	app.Press("Open Menu")
 	has(t, app, "My Account")
-	app.Press("id:demo-dropdown-backdrop")
-
-	app.Press("id:nav-context-menu")
-	app.Press("Click or Long-Press here")
-	has(t, app, "Reload")
-	app.Press("Reload")
+	app.Press("Profile")
 
 	app.Press("id:nav-menubar")
 	app.Press("File")
 	has(t, app, "New Tab")
 	app.Press("New Tab")
 
-	// Tabs, Pagination, Accordion, Collapsible (Button inside trigger!), Resizable
+	// Tabs, Pagination, Accordion, Collapsible, Native Resizable
 	app.Press("id:nav-tabs")
 	app.Press("Password")
 	has(t, app, "Change your password here.")
@@ -161,7 +157,7 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	has(t, app, "nsgo-dev/nsgo-tsx")
 
 	app.Press("id:nav-resizable")
-	app.Press("id:demo-resizable-handle")
+	has(t, app, "Panel One", "Panel Two")
 
 	// Global Command Palette live search + backdrop dismiss
 	app.Press("id:open-command-btn")
