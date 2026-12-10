@@ -15,7 +15,7 @@ export function ButtonGroup(props: ButtonGroupProps) {
     <View
       testID={props.testID}
       class={cn(
-        "self-start overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
+        "overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
         vertical ? "flex-col" : "flex-row items-center",
         props.class,
       )}

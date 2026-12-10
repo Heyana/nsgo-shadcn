@@ -63,10 +63,12 @@ export function InputGroupButton(props: {
   label?: string;
   onPress?: () => void;
   class?: string;
+  testID?: string;
   children?: JSX.Element;
 }) {
   return (
     <View
+      testID={props.testID}
       role="button"
       onPress={props.onPress}
       class={cn(inputGroupButtonVariants({ size: props.size ?? "xs" }), props.class)}
@@ -82,7 +84,9 @@ export function InputGroupButton(props: {
 export function InputGroupInput(props: {
   value?: MaybeAccessor<string>;
   placeholder?: string;
+  disabled?: MaybeAccessor<boolean>;
   onChange?: (value: string) => void;
+  onSubmit?: (text: string) => void;
   class?: string;
   testID?: string;
 }) {
@@ -91,7 +95,9 @@ export function InputGroupInput(props: {
       testID={props.testID}
       value={props.value !== undefined ? resolve(props.value) : ""}
       placeholder={props.placeholder}
+      disabled={props.disabled !== undefined ? resolve(props.disabled) : undefined}
       onChange={(e) => props.onChange?.(e.value)}
+      onSubmit={(e) => props.onSubmit?.(e.text)}
       class={cn(
         "h-9 flex-1 bg-transparent px-1.5 text-sm text-zinc-950 dark:text-zinc-50",
         props.class,

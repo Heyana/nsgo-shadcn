@@ -23,7 +23,7 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	app := nsgotest.Start(t, Root, nsgotest.Size(1200, 800))
 
 	// Default landing page is Button
-	has(t, app, "nsgo/ui", "v1.0.0", "64 components", "Button", "nsgo-shadcn add button")
+	has(t, app, "nsgo/ui", "v1.1.0", "64 components", "Button", "nsgo-shadcn add button")
 
 	// Interactive primary button on Preview canvas
 	app.Press("id:demo-button-primary")
@@ -172,4 +172,60 @@ func TestShadcnGalleryShowcase(t *testing.T) {
 	app.Press("id:theme-blue")
 	app.Press("id:theme-mode-btn")
 	has(t, app, "Light")
+}
+
+func TestShadcnV4ParityComponents(t *testing.T) {
+	app := nsgotest.Start(t, Root, nsgotest.Size(1200, 800))
+
+	// Button Group (and verify category-ordered Prev/Next navigation)
+	app.Press("id:nav-button-group")
+	has(t, app, "Button Group", "3 selected", "← Toggle Group", "Input →")
+	app.Press("id:demo-btngroup-archive")
+	has(t, app, "2 selected")
+
+	// Spinner & Sonner
+	app.Press("id:nav-spinner")
+	has(t, app, "Spinner", "Building bundle…")
+	app.Press("id:nav-sonner")
+	app.Press("id:demo-sonner-btn")
+	has(t, app, "Event has been created")
+
+	// Field, Input Group & Native Select
+	app.Press("id:nav-field")
+	has(t, app, "Field", "Workspace Name")
+	app.Press("id:nav-input-group")
+	has(t, app, "Input Group", "https://")
+	app.Press("id:demo-input-group-copy")
+	has(t, app, "Copied URL")
+	app.Press("id:nav-native-select")
+	app.Press("id:demo-native-select")
+	app.Press("id:demo-native-select-opt-banana")
+	has(t, app, "Banana")
+
+	// Item, Navigation Menu & Direction
+	app.Press("id:nav-item")
+	has(t, app, "Item", "NSGo Shadcn v1.1")
+	app.Press("id:nav-navigation-menu")
+	has(t, app, "Introduction", "Installation")
+	app.Press("id:demo-nav-components")
+	has(t, app, "Overlays")
+	app.Press("id:nav-direction")
+	has(t, app, "LTR aligned content", "RTL aligned content")
+
+	// Chat Suite: Attachment, Bubble, Marker, Message, Message Scroller
+	app.Press("id:nav-attachment")
+	has(t, app, "architecture-spec.pdf")
+	app.Press("id:demo-attachment-remove")
+	has(t, app, "Restore Attachment")
+	app.Press("id:demo-attachment-restore")
+	has(t, app, "architecture-spec.pdf")
+
+	app.Press("id:nav-bubble")
+	has(t, app, "Does nsgo-shadcn support 100% shadcn v4 exports?")
+	app.Press("id:nav-marker")
+	has(t, app, "Today", "New messages below")
+	app.Press("id:nav-message")
+	has(t, app, "Gemini", "Verified")
+	app.Press("id:nav-message-scroller")
+	has(t, app, "Loaded 64 native shadcn components.", "↓ Jump to latest")
 }

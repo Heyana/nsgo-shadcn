@@ -87,9 +87,16 @@ export function AttachmentActions(props: { class?: string; children?: JSX.Elemen
   return <View class={cn("flex-row items-center gap-1", props.class)}>{props.children}</View>;
 }
 
-export function AttachmentAction(props: { label?: string; onPress?: () => void; class?: string; children?: JSX.Element }) {
+export function AttachmentAction(props: {
+  label?: string;
+  onPress?: () => void;
+  class?: string;
+  testID?: string;
+  children?: JSX.Element;
+}) {
   return (
     <View
+      testID={props.testID}
       role="button"
       onPress={props.onPress}
       class={cn("size-6 items-center justify-center rounded hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}

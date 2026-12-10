@@ -23,7 +23,7 @@ export function MessageScrollerContent(props: { class?: string; children?: JSX.E
 }
 
 export function MessageScrollerItem(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("w-full", props.class)}>{props.children}</View>;
+  return <View class={cn("w-full items-start", props.class)}>{props.children}</View>;
 }
 
 export function MessageScrollerButton(props: { label?: string; onPress?: () => void; class?: string; children?: JSX.Element }) {

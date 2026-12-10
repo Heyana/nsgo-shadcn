@@ -4,12 +4,12 @@ import { cn, cva } from "../lib/utils";
 
 export type MarkerVariant = "default" | "border" | "separator";
 
-const markerVariants = cva("w-full flex-row items-center justify-center gap-2 py-1", {
+const markerVariants = cva("flex-row items-center justify-center gap-2 py-1", {
   variants: {
     variant: {
-      default: "",
-      border: "rounded-full border border-zinc-200 bg-white px-3 py-1 dark:border-zinc-800 dark:bg-zinc-950",
-      separator: "gap-3",
+      default: "self-center",
+      border: "self-center rounded-full border border-zinc-200 bg-white px-3 py-1 dark:border-zinc-800 dark:bg-zinc-950",
+      separator: "w-full gap-3",
     },
   },
   defaultVariants: {

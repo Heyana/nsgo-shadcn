@@ -45,12 +45,14 @@ export function NavigationMenuTrigger(props: {
   label?: string;
   onPress?: () => void;
   class?: string;
+  testID?: string;
   children?: JSX.Element;
 }) {
   const ctx = NavMenuCtx();
   const isOpen = () => Boolean(props.value) && ctx.active() === props.value;
   return (
     <View
+      testID={props.testID}
       role="button"
       onPress={() => {
         if (props.value) {
@@ -70,7 +72,7 @@ export function NavigationMenuTrigger(props: {
         <Text class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{props.label}</Text>
       </If>
       {props.children}
-      <Text class="text-[10px] text-zinc-400">{isOpen() ? "▴" : "▾"}</Text>
+      <Text class="text-xs text-zinc-500 dark:text-zinc-400">{isOpen() ? "▴" : "▾"}</Text>
     </View>
   );
 }

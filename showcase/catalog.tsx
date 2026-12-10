@@ -1105,7 +1105,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
         <HoverCard trigger={<Button variant="link" label="@nsgo-shadcn" />}>
           <Text class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">@nsgo-shadcn</Text>
           <Text class="text-xs text-zinc-500 dark:text-zinc-400">
-            50 native shadcn/ui components for NSGo TSX. Created Dec 2026.
+            64 native shadcn/ui components for NSGo TSX (100% shadcn v4 parity). Created Dec 2026.
           </Text>
         </HoverCard>
       ),
@@ -1168,7 +1168,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
             <Kbd keys="⌘K" />
           </Button>
           <Text class="text-xs text-zinc-400">
-            Searches all 50 components live.
+            Searches all 64 components live.
           </Text>
         </View>
       ),
@@ -1416,15 +1416,37 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       category: "Actions",
       description: "Groups related buttons and text segments with shared borders.",
       usage: `import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Button } from "./ui";`,
-      render: () => (
-        <ButtonGroup>
-          <Button variant="ghost" size="sm" label="Archive" />
-          <ButtonGroupSeparator />
-          <Button variant="ghost" size="sm" label="Report" />
-          <ButtonGroupSeparator />
-          <ButtonGroupText text="3 selected" />
-        </ButtonGroup>
-      ),
+      render: () => {
+        const selectedCount = signal(3);
+        return (
+          <ButtonGroup testID="demo-button-group">
+            <Button
+              testID="demo-btngroup-archive"
+              variant="ghost"
+              size="sm"
+              label="Archive"
+              onPress={() => {
+                selectedCount.update((n) => Math.max(0, n - 1));
+                toast({ title: "Archived item", variant: "success" });
+              }}
+            />
+            <ButtonGroupSeparator />
+            <Button
+              testID="demo-btngroup-report"
+              variant="ghost"
+              size="sm"
+              label="Report"
+              onPress={() => toast({ title: "Reported for review" })}
+            />
+            <ButtonGroupSeparator />
+            <ButtonGroupText>
+              <Text class="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                {() => `${selectedCount()} selected`}
+              </Text>
+            </ButtonGroupText>
+          </ButtonGroup>
+        );
+      },
     },
     {
       id: "spinner",
@@ -1434,7 +1456,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       usage: `import { Spinner } from "./ui";`,
       render: () => (
         <View class="flex-row items-center gap-4">
-          <Spinner />
+          <Spinner testID="demo-spinner" />
           <Spinner class="size-6" />
           <View class="flex-row items-center gap-2 rounded-md border border-zinc-200 px-3 py-1.5 dark:border-zinc-800">
             <Spinner class="size-3.5" />
@@ -1452,6 +1474,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       render: () => (
         <View class="flex-row items-center gap-2">
           <Button
+            testID="demo-sonner-btn"
             variant="outline"
             label="Show Sonner Toast"
             onPress={() =>
@@ -1471,17 +1494,25 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       category: "Forms",
       description: "Composable form field layout with label, description, and error slots.",
       usage: `import { Field, FieldGroup, FieldLabel, FieldDescription, Input } from "./ui";`,
-      render: () => (
-        <View class="w-full max-w-sm">
-          <FieldGroup>
-            <Field>
-              <FieldLabel text="Workspace Name" required />
-              <Input placeholder="nsgo-shadcn" />
-              <FieldDescription text="This will appear in your CLI config and team sidebar." />
-            </Field>
-          </FieldGroup>
-        </View>
-      ),
+      render: () => {
+        const wsName = signal("nsgo-shadcn");
+        return (
+          <View class="w-full max-w-sm">
+            <FieldGroup>
+              <Field>
+                <FieldLabel text="Workspace Name" required />
+                <Input
+                  testID="demo-field-input"
+                  value={wsName}
+                  onChange={(v) => wsName.set(v)}
+                  placeholder="nsgo-shadcn"
+                />
+                <FieldDescription text="This will appear in your CLI config and team sidebar." />
+              </Field>
+            </FieldGroup>
+          </View>
+        );
+      },
     },
     {
       id: "input-group",
@@ -1489,19 +1520,38 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       category: "Forms",
       description: "Input container with inline prefix/suffix addons and compact action buttons.",
       usage: `import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupButton } from "./ui";`,
-      render: () => (
-        <View class="w-full max-w-sm">
-          <InputGroup>
-            <InputGroupAddon>
-              <InputGroupText text="https://" />
-            </InputGroupAddon>
-            <InputGroupInput placeholder="ui.shadcn.com" />
-            <InputGroupAddon>
-              <InputGroupButton size="xs" label="Copy" />
-            </InputGroupAddon>
-          </InputGroup>
-        </View>
-      ),
+      render: () => {
+        const domain = signal("ui.shadcn.com");
+        return (
+          <View class="w-full max-w-sm">
+            <InputGroup testID="demo-input-group">
+              <InputGroupAddon>
+                <InputGroupText text="https://" />
+              </InputGroupAddon>
+              <InputGroupInput
+                testID="demo-input-group-input"
+                value={domain}
+                onChange={(v) => domain.set(v)}
+                placeholder="ui.shadcn.com"
+              />
+              <InputGroupAddon>
+                <InputGroupButton
+                  testID="demo-input-group-copy"
+                  size="xs"
+                  label="Copy"
+                  onPress={() =>
+                    toast({
+                      title: "Copied URL",
+                      description: `https://${domain()}`,
+                      variant: "success",
+                    })
+                  }
+                />
+              </InputGroupAddon>
+            </InputGroup>
+          </View>
+        );
+      },
     },
     {
       id: "native-select",
@@ -1514,6 +1564,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
         return (
           <View class="w-60">
             <NativeSelect
+              testID="demo-native-select"
               value={val}
               onValueChange={(v) => val.set(v)}
               options={[
@@ -1540,11 +1591,17 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
                 <Text class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">NS</Text>
               </ItemMedia>
               <ItemContent>
-                <ItemTitle text="NSGo Shadcn v1.0" />
+                <ItemTitle text="NSGo Shadcn v1.1" />
                 <ItemDescription text="64 zero-dependency native TSX components." />
               </ItemContent>
               <ItemActions>
-                <Button size="sm" variant="outline" label="Open" />
+                <Button
+                  testID="demo-item-open"
+                  size="sm"
+                  variant="outline"
+                  label="Open"
+                  onPress={() => toast({ title: "Opened NSGo Shadcn v1.1" })}
+                />
               </ItemActions>
             </Item>
           </ItemGroup>
@@ -1559,21 +1616,41 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       usage: `import { NavigationMenu, NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink } from "./ui";`,
       render: () => (
         <View class="w-full max-w-md">
-          <NavigationMenu defaultValue="getting-started">
+          <NavigationMenu testID="demo-nav-menu" defaultValue="getting-started">
             <NavigationMenuList>
               <NavigationMenuItem>
-                <NavigationMenuTrigger value="getting-started" label="Getting Started" />
+                <NavigationMenuTrigger
+                  testID="demo-nav-getting-started"
+                  value="getting-started"
+                  label="Getting Started"
+                />
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <NavigationMenuTrigger value="components" label="Components" />
+                <NavigationMenuTrigger
+                  testID="demo-nav-components"
+                  value="components"
+                  label="Components"
+                />
               </NavigationMenuItem>
             </NavigationMenuList>
             <NavigationMenuContent value="getting-started">
-              <NavigationMenuLink title="Introduction" description="Copy-into-app components for NSGo TSX." />
-              <NavigationMenuLink title="Installation" description="Run nsgo-shadcn init to configure tokens." />
+              <NavigationMenuLink
+                title="Introduction"
+                description="Copy-into-app components for NSGo TSX."
+                onPress={() => toast({ title: "Introduction" })}
+              />
+              <NavigationMenuLink
+                title="Installation"
+                description="Run nsgo-shadcn init to configure tokens."
+                onPress={() => toast({ title: "Installation" })}
+              />
             </NavigationMenuContent>
             <NavigationMenuContent value="components">
-              <NavigationMenuLink title="Overlays" description="Dialog, Sheet, Popover, Select, and Combobox." />
+              <NavigationMenuLink
+                title="Overlays"
+                description="Dialog, Sheet, Popover, Select, and Combobox."
+                onPress={() => toast({ title: "Overlays" })}
+              />
             </NavigationMenuContent>
           </NavigationMenu>
         </View>
@@ -1602,22 +1679,43 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       category: "Chat",
       description: "Compact file and media attachment chip with metadata and remove actions.",
       usage: `import { AttachmentGroup, Attachment, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions, AttachmentAction } from "./ui";`,
-      render: () => (
-        <AttachmentGroup>
-          <Attachment>
-            <AttachmentMedia variant="icon">
-              <Text class="text-xs font-semibold text-zinc-600 dark:text-zinc-300">PDF</Text>
-            </AttachmentMedia>
-            <AttachmentContent>
-              <AttachmentTitle text="architecture-spec.pdf" />
-              <AttachmentDescription text="1.4 MB" />
-            </AttachmentContent>
-            <AttachmentActions>
-              <AttachmentAction label="×" />
-            </AttachmentActions>
-          </Attachment>
-        </AttachmentGroup>
-      ),
+      render: () => {
+        const visible = signal(true);
+        return (
+          <View class="items-center gap-3">
+            {() =>
+              visible() ? (
+                <AttachmentGroup>
+                  <Attachment>
+                    <AttachmentMedia variant="icon">
+                      <Text class="text-xs font-semibold text-zinc-600 dark:text-zinc-300">PDF</Text>
+                    </AttachmentMedia>
+                    <AttachmentContent>
+                      <AttachmentTitle text="architecture-spec.pdf" />
+                      <AttachmentDescription text="1.4 MB" />
+                    </AttachmentContent>
+                    <AttachmentActions>
+                      <AttachmentAction
+                        testID="demo-attachment-remove"
+                        label="×"
+                        onPress={() => visible.set(false)}
+                      />
+                    </AttachmentActions>
+                  </Attachment>
+                </AttachmentGroup>
+              ) : (
+                <Button
+                  testID="demo-attachment-restore"
+                  size="sm"
+                  variant="outline"
+                  label="Restore Attachment"
+                  onPress={() => visible.set(true)}
+                />
+              )
+            }
+          </View>
+        );
+      },
     },
     {
       id: "bubble",
@@ -1690,7 +1788,7 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
       render: () => (
         <View class="w-full max-w-md">
           <MessageScroller>
-            <MessageScrollerViewport class="max-h-40">
+            <MessageScrollerViewport class="max-h-44">
               <MessageScrollerContent>
                 <MessageScrollerItem>
                   <Bubble variant="secondary"><BubbleContent text="Initializing NSGo TSX runtime…" /></Bubble>
@@ -1698,10 +1796,19 @@ toast({ title: "Scheduled: Catch up", description: "Friday, Dec 10 at 2:00 PM" }
                 <MessageScrollerItem>
                   <Bubble variant="secondary"><BubbleContent text="Loaded 64 native shadcn components." /></Bubble>
                 </MessageScrollerItem>
+                <MessageScrollerItem class="items-end">
+                  <Bubble variant="default"><BubbleContent inverted text="Run visual audit on macOS." /></Bubble>
+                </MessageScrollerItem>
+                <MessageScrollerItem>
+                  <Bubble variant="secondary"><BubbleContent text="All 61 upstream v4 components verified." /></Bubble>
+                </MessageScrollerItem>
               </MessageScrollerContent>
             </MessageScrollerViewport>
             <View class="border-t border-zinc-100 py-2 dark:border-zinc-900">
-              <MessageScrollerButton label="↓ Jump to latest" />
+              <MessageScrollerButton
+                label="↓ Jump to latest"
+                onPress={() => toast({ title: "Scrolled to latest message" })}
+              />
             </View>
           </MessageScroller>
         </View>

@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"testing"
 )
 
@@ -60,7 +62,7 @@ func TestInitAddDiffAndUpdate(t *testing.T) {
 	}
 }
 
-func TestAddAll50AndRegistrySync(t *testing.T) {
+func TestAddAll64AndRegistrySync(t *testing.T) {
 	if len(catalog) != 64 {
 		t.Fatalf("expected 64 components in catalog, got %d", len(catalog))
 	}
@@ -86,6 +88,31 @@ func TestAddAll50AndRegistrySync(t *testing.T) {
 		}
 		if !bytes.Equal(rootBytes, regBytes) {
 			t.Errorf("registry/ui/%s.tsx is out of sync with ui/%s.tsx", c.Name, c.Name)
+		}
+	}
+}
+
+func TestCatalogDepsMatchImports(t *testing.T) {
+	repoRoot := filepath.Join("..", "..")
+	importRe := regexp.MustCompile(`from\s+["']\./([a-z0-9-]+)["']`)
+
+	for _, c := range catalog {
+		raw, err := os.ReadFile(filepath.Join(repoRoot, "ui", c.Name+".tsx"))
+		if err != nil {
+			t.Fatalf("read ui/%s.tsx: %v", c.Name, err)
+		}
+		var actual []string
+		for _, m := range importRe.FindAllStringSubmatch(string(raw), -1) {
+			dep := m[1]
+			if dep != c.Name && !slices.Contains(actual, dep) {
+				actual = append(actual, dep)
+			}
+		}
+		slices.Sort(actual)
+		declared := append([]string(nil), c.Deps...)
+		slices.Sort(declared)
+		if !slices.Equal(actual, declared) {
+			t.Errorf("component %q deps mismatch: catalog has %v, imports require %v", c.Name, declared, actual)
 		}
 	}
 }

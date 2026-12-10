@@ -36,7 +36,8 @@ function App() {
   const viewMode = signal<"preview" | "code">("preview");
   const commandOpen = signal(false);
 
-  const demos = createDemos(() => commandOpen.set(true));
+  const rawDemos = createDemos(() => commandOpen.set(true));
+  const demos = CATEGORIES.flatMap((cat) => rawDemos.filter((d) => d.category === cat));
 
   const currentIndex = (): number => {
     const idx = demos.findIndex((d) => d.id === activeId());
@@ -94,7 +95,7 @@ function App() {
           <Text class="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
             nsgo/ui
           </Text>
-          <Badge variant="secondary" label="v1.0.0" />
+          <Badge variant="secondary" label="v1.1.0" />
           <Text class="text-xs text-zinc-400 dark:text-zinc-500">
             64 components
           </Text>

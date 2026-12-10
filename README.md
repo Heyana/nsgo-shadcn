@@ -1,10 +1,11 @@
 # nsgo-shadcn
 
-Production-ready, zero-dependency **shadcn/ui** component library (50 components) & copy-into-app CLI for **NSGo TSX** — built on `nsgo`, `nsgo/base`, and Tailwind CSS 4 with native platform views and **no Node.js runtime**.
+Production-ready, zero-dependency **shadcn/ui** component library (**64 components**, **100% shadcn/ui v4 parity**) & copy-into-app CLI for **NSGo TSX** — built on `nsgo`, `nsgo/base`, and Tailwind CSS 4 with native platform views and **no Node.js runtime**.
 
 ## Highlights
 
-- **50 Production Components** across Actions, Display, Data, Layout, Forms, Date, Navigation, Feedback, and Overlays — including `DataTable`, `Sidebar`, `ResizableSplit`, `Menubar`, `ContextMenu`, `Form` validation, `Drawer`, `Calendar`, `DatePicker`, `Combobox`, `CommandDialog`, `BarChart`, and `Carousel`.
+- **100% shadcn/ui v4 Parity**: Matches all **61 / 61** upstream `shadcn-ui/ui` v4 components and **331 / 331** exported symbols (verified by `scripts/diff-shadcn.go` in [SHADCN_DIFF.md](SHADCN_DIFF.md)), plus 3 NSGo-native additions (`DataTable`, `DatePicker`, `Toast`) for **64 components total**.
+- **Complete 10-Category Suite**: Actions, Forms, Date, Display, Data, Feedback, Overlays, Navigation, Layout, and Chat (`Attachment`, `Bubble`, `Marker`, `Message`, `MessageScroller`) — using native anchored `nsgo/base` primitives for overlays, tooltips, sliders, and inputs.
 - **Zero Runtime Dependencies**: Custom Goja-safe `cn()` and `cva()` in `lib/utils.ts` — no `clsx`, `tailwind-merge`, or Node toolchain required.
 - **Full Open Code CLI**: `init`, `add`, `diff`, `update`, and `list` with automatic dependency resolution and `ui/index.ts` barrel generation.
 - **Native Signal Reactivity & Themes**: Built for NSGo TSX signals (`MaybeAccessor<T>`, `classList`, `LayoutAnimation.Presets.spring`), with 5 live accent presets (`zinc`, `slate`, `blue`, `emerald`, `rose`) and full Light/Dark mode.
@@ -12,7 +13,7 @@ Production-ready, zero-dependency **shadcn/ui** component library (50 components
 ## Install CLI
 
 ```sh
-go install github.com/Heyana/nsgo-shadcn/cmd/nsgo-shadcn@v1.0.0
+go install github.com/Heyana/nsgo-shadcn/cmd/nsgo-shadcn@v1.1.0
 ```
 
 ## Quick Start
@@ -22,9 +23,9 @@ go install github.com/Heyana/nsgo-shadcn/cmd/nsgo-shadcn@v1.0.0
 nsgo-shadcn init
 
 # Copy specific components (dependencies auto-resolved)
-nsgo-shadcn add button card data-table form dialog toast
+nsgo-shadcn add button card data-table form dialog navigation-menu message
 
-# Or copy all 50 components
+# Or copy all 64 components
 nsgo-shadcn add --all
 
 # Inspect local edits & upgrade cleanly
@@ -38,12 +39,13 @@ nsgo-shadcn update
 go tool nsgo check
 go tool nsgo test
 go test ./cmd/nsgo-shadcn/...
+go run ./scripts/diff-shadcn.go
 go tool nsgo dev
 go tool nsgo build -target macos_arm64
 go tool nsgo build -target web
 ```
 
-See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md) for details.
+See [SHADCN_DIFF.md](SHADCN_DIFF.md), [ROADMAP.md](ROADMAP.md), and [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## License
 

@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-const version = "v1.0.0"
+const version = "v1.1.0"
 
 //go:embed registry/lib/*.ts registry/theme/*.ts registry/ui/*.tsx registry/ui/*.ts
 var registryFS embed.FS
@@ -146,7 +146,7 @@ func runList() error {
 		if len(c.Deps) > 0 {
 			depNote = fmt.Sprintf(" [deps: %s]", strings.Join(c.Deps, ", "))
 		}
-		fmt.Printf("  %-14s %-12s %s%s\n", c.Name, "["+c.Category+"]", c.Description, depNote)
+		fmt.Printf("  %-18s %-12s %s%s\n", c.Name, "["+c.Category+"]", c.Description, depNote)
 	}
 	return nil
 }

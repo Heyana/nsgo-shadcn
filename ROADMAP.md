@@ -22,7 +22,14 @@ Composable, zero-dependency shadcn/ui components built natively for **NSGo TSX**
 - [x] CLI `nsgo-shadcn diff` & `nsgo-shadcn update` commands for Open Code maintenance
 - [x] Full headless UI test suite + CLI unit tests + macOS (`arm64`) & Web (`wasm`) release builds
 
-## Post-1.0 (v1.x)
+## v1.1.0 — 100% shadcn/ui v4 Parity & Visual Polish (Shipped — 64 Components)
+- [x] Automated upstream parity checker (`scripts/diff-shadcn.go` + `SHADCN_DIFF.md`)
+- [x] 14 new shadcn/ui v4 components: `ButtonGroup`, `Spinner`, `Sonner`, `Field`, `InputGroup`, `NativeSelect`, `Item`, `NavigationMenu`, `Direction`, and the 5-component Chat suite (`Attachment`, `Bubble`, `Marker`, `Message`, `MessageScroller`)
+- [x] 100% export parity (**61 / 61** upstream files, **331 / 331** exported symbols)
+- [x] Native macOS AppKit visual audit & layout fixes (`ButtonGroup`, `Marker`, `MessageScroller`, `NavigationMenu`, category-ordered Prev/Next navigation)
+- [x] Expanded headless UI tests covering all 64 components + CLI dependency-import verification
+
+## Post-1.1 (v1.x)
 - [ ] Remote JSON registry URLs (`nsgo-shadcn add https://...`)
 - [ ] Live Web Docs & Interactive Playground hosted on GitHub Pages / Cloudflare Workers
 - [ ] Submission to [Awesome NSGo](https://github.com/yldm-tech/awesome-nsgo)
