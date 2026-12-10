@@ -59,9 +59,16 @@ func TestShowcaseInteractions(t *testing.T) {
 	app.Press("text:Reset State")
 	has(t, app, "Demo state reset")
 
-	// Open Command Palette
+	// Open Command Palette and verify backdrop press dismisses it
 	app.Press("id:open-command-btn")
 	has(t, app, "Toggle Light / Dark Mode")
+	app.Press("id:demo-command-backdrop")
+	if app.Exists("id:cmd-item-trigger-toast") {
+		t.Errorf("command palette stayed open after pressing backdrop")
+	}
+
+	// Re-open Command Palette and execute an item
+	app.Press("id:open-command-btn")
 	app.Press("id:cmd-item-trigger-toast")
 	has(t, app, "Command executed")
 

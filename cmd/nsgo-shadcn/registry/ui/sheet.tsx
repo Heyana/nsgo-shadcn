@@ -15,21 +15,24 @@ export interface SheetProps {
 
 export function Sheet(props: SheetProps) {
   const side = props.side ?? "right";
-  const alignClass =
+  const popupPosClass =
     side === "left"
-      ? "items-start justify-center"
+      ? "self-start h-full w-80 max-w-full"
       : side === "bottom"
-        ? "items-center justify-end"
-        : "items-end justify-center";
+        ? "mt-auto w-full"
+        : "self-end h-full w-80 max-w-full";
 
   return (
     <BaseDialog
       testID={props.testID}
+      backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
       open={resolve(props.open)}
       animation="slide"
+      closeOnBackdropPress
+      closeOnEscape
       onOpenChange={(e) => props.onOpenChange?.(e.open)}
       backdropClass="bg-black/50"
-      class={alignClass}
+      class={popupPosClass}
     >
       {props.children}
     </BaseDialog>
@@ -43,19 +46,19 @@ export function SheetContent(props: {
   children?: JSX.Element;
 }) {
   const side = props.side ?? "right";
-  const sizeClass =
+  const borderClass =
     side === "bottom"
       ? "w-full rounded-t-2xl border-t"
       : side === "left"
-        ? "h-full w-80 max-w-full border-r"
-        : "h-full w-80 max-w-full border-l";
+        ? "h-full w-full border-r"
+        : "h-full w-full border-l";
 
   return (
     <View
       testID={props.testID}
       class={cn(
         "gap-4 border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-950",
-        sizeClass,
+        borderClass,
         props.class,
       )}
     >

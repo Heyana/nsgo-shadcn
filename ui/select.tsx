@@ -55,11 +55,13 @@ export function Select(props: SelectProps) {
       <BaseDialog
         open={open()}
         animation="fade"
+        closeOnBackdropPress
+        closeOnEscape
         onOpenChange={(e) => open.set(e.open)}
         backdropClass="bg-black/35"
-        class="items-center justify-center p-4"
+        class="self-center my-auto w-72 max-w-[90%]"
       >
-        <View class="w-full max-w-xs gap-1 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+        <View class="w-full gap-1 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
           <Each of={props.options} key={(opt) => opt.value}>
             {(opt) => {
               const isSelected = () => current() === opt().value;

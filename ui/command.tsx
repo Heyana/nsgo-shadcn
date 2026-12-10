@@ -1,6 +1,6 @@
 import { signal, Text, View } from "nsgo";
 import { Dialog as BaseDialog, Input as BaseInput } from "nsgo/base";
-import { cn, resolve, type MaybeAccessor } from "../lib/utils";
+import { resolve, type MaybeAccessor } from "../lib/utils";
 import { Kbd } from "./kbd";
 
 export interface CommandEntry {
@@ -34,16 +34,19 @@ export function CommandDialog(props: CommandDialogProps) {
   return (
     <BaseDialog
       testID={props.testID}
+      backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
       open={resolve(props.open)}
       animation="fade"
+      closeOnBackdropPress
+      closeOnEscape
       onOpenChange={(e) => {
         if (!e.open) query.set("");
         props.onOpenChange?.(e.open);
       }}
       backdropClass="bg-black/45"
-      class="items-center justify-center p-4"
+      class="self-center mt-20 w-[480px] max-w-[92%]"
     >
-      <View class="w-full max-w-md overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
+      <View class="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
         <View class="border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
           <BaseInput
             testID={props.testID ? `${props.testID}-input` : undefined}

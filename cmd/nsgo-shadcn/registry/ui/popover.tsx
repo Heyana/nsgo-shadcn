@@ -16,15 +16,18 @@ export function Popover(props: PopoverProps) {
   return (
     <BaseDialog
       testID={props.testID}
+      backdropTestID={props.testID ? `${props.testID}-backdrop` : undefined}
       open={resolve(props.open)}
       animation="fade"
+      closeOnBackdropPress
+      closeOnEscape
       onOpenChange={(e) => props.onOpenChange?.(e.open)}
       backdropClass="bg-black/20"
-      class="items-center justify-center p-4"
+      class="self-center my-auto w-72 max-w-[90%]"
     >
       <View
         class={cn(
-          "w-72 gap-2.5 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950",
+          "w-full gap-2.5 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950",
           props.class,
         )}
       >
