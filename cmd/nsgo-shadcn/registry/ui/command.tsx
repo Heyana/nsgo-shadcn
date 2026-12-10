@@ -1,4 +1,4 @@
-import { signal, Text, View } from "nsgo";
+import { Scroll, signal, Text, View } from "nsgo";
 import { Dialog as BaseDialog, Input as BaseInput } from "nsgo/base";
 import { resolve, type MaybeAccessor } from "../lib/utils";
 import { Kbd } from "./kbd";
@@ -57,42 +57,44 @@ export function CommandDialog(props: CommandDialogProps) {
           />
         </View>
 
-        <View class="max-h-72 gap-1 p-2">
-          <If
-            when={filtered().length > 0}
-            else={
-              <Text class="py-6 text-center text-sm text-zinc-400">
-                No results found.
-              </Text>
-            }
-          >
-            <Each of={filtered()} key={(item) => item.id}>
-              {(item) => (
-                <View
-                  testID={`cmd-item-${item().id}`}
-                  onPress={() => {
-                    item().onSelect();
-                    query.set("");
-                    props.onOpenChange?.(false);
-                  }}
-                  class="flex-row items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-zinc-100 active:scale-[0.99] dark:hover:bg-zinc-800"
-                >
-                  <View class="flex-row items-center gap-2">
-                    <Text class="text-[11px] font-medium text-zinc-400">
-                      {item().group}
-                    </Text>
-                    <Text class="text-sm text-zinc-900 dark:text-zinc-100">
-                      {item().label}
-                    </Text>
+        <Scroll class="max-h-72">
+          <View class="gap-1 p-2">
+            <If
+              when={filtered().length > 0}
+              else={
+                <Text class="py-6 text-center text-sm text-zinc-400">
+                  No results found.
+                </Text>
+              }
+            >
+              <Each of={filtered()} key={(item) => item.id}>
+                {(item) => (
+                  <View
+                    testID={`cmd-item-${item().id}`}
+                    onPress={() => {
+                      item().onSelect();
+                      query.set("");
+                      props.onOpenChange?.(false);
+                    }}
+                    class="flex-row items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-zinc-100 active:scale-[0.99] dark:hover:bg-zinc-800"
+                  >
+                    <View class="flex-row items-center gap-2">
+                      <Text class="text-[11px] font-medium text-zinc-400">
+                        {item().group}
+                      </Text>
+                      <Text class="text-sm text-zinc-900 dark:text-zinc-100">
+                        {item().label}
+                      </Text>
+                    </View>
+                    <If when={Boolean(item().shortcut)}>
+                      <Kbd keys={item().shortcut!} />
+                    </If>
                   </View>
-                  <If when={Boolean(item().shortcut)}>
-                    <Kbd keys={item().shortcut!} />
-                  </If>
-                </View>
-              )}
-            </Each>
-          </If>
-        </View>
+                )}
+              </Each>
+            </If>
+          </View>
+        </Scroll>
       </View>
     </BaseDialog>
   );

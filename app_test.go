@@ -19,66 +19,63 @@ func has(t *testing.T, app *nsgotest.App, texts ...string) {
 	}
 }
 
-func TestV1WorkspaceAndAllComponents(t *testing.T) {
-	app := nsgotest.Start(t, Root, nsgotest.Size(1200, 820))
-	has(t, app, "v1.0.0", "50 Components", "DataTable (Search · Sort · Select · Paginate)")
+func TestShadcnGalleryShowcase(t *testing.T) {
+	app := nsgotest.Start(t, Root, nsgotest.Size(1200, 800))
 
-	// v1.0.0 DataTable sort & row select
+	// Default landing page is Button
+	has(t, app, "nsgo/ui", "v1.0.0", "50 components", "Button", "nsgo-shadcn add button")
+
+	// Interactive primary button on Preview canvas
+	app.Press("id:demo-button-primary")
+	has(t, app, "Primary (1)")
+
+	// Switch to Code tab and back to Preview
+	app.Press("id:stage-tab-code")
+	has(t, app, "ui/button.tsx")
+	app.Press("id:stage-tab-preview")
+
+	// Next navigation button advances to Toggle
+	app.Press("id:nav-next-btn")
+	has(t, app, "Toggle", "nsgo-shadcn add toggle")
+
+	// Sidebar navigation to Data Table
+	app.Press("id:nav-data-table")
+	has(t, app, "Data Table", "nsgo-shadcn add data-table")
 	app.Press("id:demo-datatable-sel-r1")
-	has(t, app, "1 selected · 6 row(s)")
-	app.Press("id:demo-datatable-sort-target")
+	has(t, app, "1 selected · 5 row(s)")
 
-	// v1.0.0 Form validation error -> fill -> submit
+	// Sidebar navigation to Form + live validation
+	app.Press("id:nav-form")
+	has(t, app, "Form", "Create account")
 	app.Press("id:form-submit-btn")
 	has(t, app, "Name is required.", "Email is required.")
 	app.Type("id:form-name", "Alan")
 	app.Type("id:form-email", "alan@nsgo.dev")
 	app.Press("id:form-submit-btn")
-	has(t, app, "Invitation sent")
+	has(t, app, "Form valid")
 
-	// v1.0.0 BarChart, Carousel, ResizableSplit, Drawer (backdrop dismiss)
-	app.Press("id:demo-chart-bar-5")
-	has(t, app, "Sat: 94 builds")
-	app.Press("id:demo-carousel-next")
-	has(t, app, "Open Code CLI (init / add / diff / update)")
-	app.Press("id:demo-resizable-handle")
-	app.Press("id:open-drawer-btn")
-	has(t, app, "Mobile-First Drawer")
-	app.Press("id:demo-drawer-backdrop")
+	// Sidebar navigation to Calendar
+	app.Press("id:nav-calendar")
+	app.Press("id:demo-calendar-day-15")
+	has(t, app, "Selected: 2026-12-15")
 
-	// Sidebar collapse & tab navigation
-	app.Press("id:demo-sidebar-toggle")
-	app.Press("id:demo-sidebar-toggle")
-	app.Press("id:demo-sidebar-item-components")
-	has(t, app, "Buttons & Variants", "Primary (0)")
-	app.Press("id:primary-btn")
-	has(t, app, "Primary (1)")
+	// Sidebar navigation to Dialog + backdrop dismiss
+	app.Press("id:nav-dialog")
+	app.Press("id:demo-dialog-open")
+	has(t, app, "Edit profile")
+	app.Press("id:demo-dialog-backdrop")
 
-	// Forms tab
-	app.Press("id:tab-forms")
-	has(t, app, "Project Settings")
-	app.Press("id:save-settings-btn")
-	has(t, app, "Settings saved")
-
-	// Overlays tab + Command backdrop dismiss
-	app.Press("id:tab-overlays")
-	has(t, app, "Recent Invoices", "INV-001")
+	// Global Command Palette live search + backdrop dismiss
 	app.Press("id:open-command-btn")
+	app.Type("id:demo-command-input", "Dark")
 	has(t, app, "Toggle Light / Dark Mode")
 	app.Press("id:demo-command-backdrop")
-	if app.Exists("id:cmd-item-trigger-toast") {
+	if app.Exists("id:cmd-item-toggle-theme") {
 		t.Errorf("command palette stayed open after pressing backdrop")
 	}
 
-	// Inputs & Date tab
-	app.Press("id:tab-v2")
-	app.Press("id:demo-pagination-next")
-	has(t, app, "Page 3 / 5")
-	app.Press("id:demo-calendar-day-15")
-	has(t, app, "2026-12-15")
-
-	// Theme & Dark Mode
+	// Theme accent & Dark Mode toggle
 	app.Press("id:theme-blue")
 	app.Press("id:theme-mode-btn")
-	has(t, app, "Light Mode")
+	has(t, app, "Light")
 }
