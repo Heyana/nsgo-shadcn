@@ -13,6 +13,7 @@ export interface BarChartProps {
   height?: number;
   unit?: string;
   class?: string;
+  className?: string;
   testID?: string;
 }
 
@@ -22,14 +23,14 @@ export function BarChart(props: BarChartProps) {
   const chartHeight = props.height ?? 140;
 
   return (
-    <View testID={props.testID} class={cn("w-full gap-3", props.class)}>
+    <View testID={props.testID} class={cn("w-full gap-3", props.class, props.className)}>
       <View class="flex-row items-center justify-between">
-        <Text class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        <Text class="text-xs font-medium text-muted-foreground">
           {activeIdx() !== null
             ? `${props.data[activeIdx()!]?.label}: ${props.data[activeIdx()!]?.value}${props.unit ?? ""}`
             : "Tap any bar to inspect"}
         </Text>
-        <Text class="font-mono text-[11px] text-zinc-400">
+        <Text class="font-mono text-[11px] text-muted-foreground">
           Max: {maxVal}
           {props.unit ?? ""}
         </Text>
@@ -37,7 +38,7 @@ export function BarChart(props: BarChartProps) {
 
       <View
         style={{ height: chartHeight }}
-        class="w-full flex-row items-end gap-2 border-b border-zinc-200 pb-1 dark:border-zinc-800"
+        class="w-full flex-row items-end gap-2 border-b border-border pb-1"
       >
         <Each of={props.data} key={(d) => d.label}>
           {(d, idx) => {
@@ -46,7 +47,7 @@ export function BarChart(props: BarChartProps) {
             return (
               <View
                 testID={props.testID ? `${props.testID}-bar-${idx()}` : undefined}
-                onPress={() => activeIdx.set(idx())}
+                role="button" onPress={() => activeIdx.set(idx())}
                 class="flex-1 items-center justify-end gap-1.5"
               >
                 <View
@@ -55,10 +56,10 @@ export function BarChart(props: BarChartProps) {
                     "w-full rounded-t-md transition-all duration-200",
                     isSel()
                       ? currentTheme().primaryBg
-                      : "bg-zinc-300 hover:bg-zinc-400 dark:bg-zinc-700 dark:hover:bg-zinc-600",
+                      : "bg-muted-foreground/30 hover:bg-muted-foreground/50",
                   )}
                 />
-                <Text class="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+                <Text class="text-[10px] font-medium text-muted-foreground">
                   {d().label}
                 </Text>
               </View>
@@ -77,45 +78,50 @@ export interface ChartConfig {
   };
 }
 
-export function ChartContainer(props: { config?: ChartConfig; class?: string; children?: JSX.Element }) {
+export function ChartContainer(props: { config?: ChartConfig; class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("w-full gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+    <View class={cn("w-full gap-3 rounded-xl border border-border bg-background p-4", props.class, props.className)}>
       {props.children}
     </View>
   );
 }
 
-export function ChartTooltip(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("gap-1", props.class)}>{props.children}</View>;
+export function ChartTooltip(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("gap-1", props.class, props.className)}>{props.children}</View>;
 }
 
-export function ChartTooltipContent(props: { label?: string; value?: string | number; class?: string; children?: JSX.Element }) {
+export function ChartTooltipContent(props: { label?: string; value?: string | number; class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 shadow-md dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+    <View class={cn("gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 shadow-md", props.class, props.className)}>
       <If when={Boolean(props.label)}>
-        <Text class="text-xs font-medium text-zinc-950 dark:text-zinc-50">{props.label}</Text>
+        <Text class="text-xs font-medium text-foreground">{props.label}</Text>
       </If>
       <If when={props.value !== undefined}>
-        <Text class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{String(props.value)}</Text>
+        <Text class="font-mono text-xs text-muted-foreground">{String(props.value)}</Text>
       </If>
       {props.children}
     </View>
   );
 }
 
-export function ChartLegend(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("flex-row flex-wrap items-center justify-center gap-4 pt-2", props.class)}>{props.children}</View>;
+export function ChartLegend(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-row flex-wrap items-center justify-center gap-4 pt-2", props.class, props.className)}>{props.children}</View>;
 }
 
-export function ChartLegendContent(props: { items?: Array<{ label: string; colorClass?: string }>; class?: string; children?: JSX.Element }) {
+export function ChartLegendContent(props: { items?: Array<{ label: string; colorClass?: string }>; class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("flex-row flex-wrap items-center gap-3", props.class)}>
+    <View class={cn("flex-row flex-wrap items-center gap-3", props.class, props.className)}>
       <If when={Boolean(props.items)}>
         <Each of={props.items ?? []} key={(item) => item.label}>
           {(item) => (
             <View class="flex-row items-center gap-1.5">
-              <View class={cn("size-2 rounded-xs", item().colorClass ?? "bg-zinc-900 dark:bg-zinc-100")} />
-              <Text class="text-xs text-zinc-600 dark:text-zinc-400">{item().label}</Text>
+              <View class={cn("size-2 rounded-xs", item().colorClass ?? "bg-primary")} />
+              <Text class="text-xs text-muted-foreground">{item().label}</Text>
             </View>
           )}
         </Each>

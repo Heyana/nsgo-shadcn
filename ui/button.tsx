@@ -1,7 +1,7 @@
 import { Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { cn, cva, resolve, type MaybeAccessor } from "../lib/utils";
-import { currentTheme } from "../theme/tokens";
+import { currentTheme, focusRingStyle } from "../theme/tokens";
 
 export type ButtonVariant =
   | "default"
@@ -21,20 +21,20 @@ export type ButtonSize =
   | "icon-sm"
   | "icon-lg";
 
-const buttonContainerVariants = cva(
+export const buttonVariants = cva(
   "flex-row items-center justify-center gap-2 rounded-md transition-all duration-150 ease-out active:scale-[0.98]",
   {
     variants: {
       variant: {
-        default: "shadow-xs",
+        default: "bg-primary shadow-xs hover:bg-primary/90",
         destructive:
-          "bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500 shadow-xs",
+          "bg-destructive shadow-xs hover:bg-destructive/90",
         outline:
-          "border border-zinc-200 bg-white hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800/80 shadow-xs",
+          "border border-input bg-background shadow-xs hover:bg-muted",
         secondary:
-          "bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:hover:bg-zinc-700/80",
+          "bg-secondary hover:bg-secondary/80",
         ghost:
-          "bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/80",
+          "bg-transparent hover:bg-muted",
         link: "bg-transparent px-0",
       },
       size: {
@@ -58,12 +58,12 @@ const buttonContainerVariants = cva(
 const buttonTextVariants = cva("font-medium", {
   variants: {
     variant: {
-      default: "",
+      default: "text-primary-foreground",
       destructive: "text-white",
-      outline: "text-zinc-900 dark:text-zinc-50",
-      secondary: "text-zinc-900 dark:text-zinc-50",
-      ghost: "text-zinc-900 dark:text-zinc-50",
-      link: "text-zinc-900 underline dark:text-zinc-50",
+      outline: "text-foreground",
+      secondary: "text-secondary-foreground",
+      ghost: "text-foreground",
+      link: "text-primary underline",
     },
     size: {
       default: "text-sm",
@@ -90,6 +90,7 @@ export interface ButtonProps {
   loading?: MaybeAccessor<boolean>;
   onPress?: () => void;
   class?: string;
+  className?: string;
   textClass?: string;
   testID?: string;
   accessibilityLabel?: string;
@@ -99,18 +100,19 @@ export interface ButtonProps {
 export function Button(props: ButtonProps) {
   const variant = props.variant ?? "default";
   const size = props.size ?? "default";
-  const isDisabled = () =>
-    Boolean(resolve(props.disabled)) || Boolean(resolve(props.loading));
+  const isLoading = () => Boolean(resolve(props.loading));
+  const isDisabled = () => Boolean(resolve(props.disabled)) || isLoading();
 
   const containerClass = () => {
     const theme = currentTheme();
     const themeDefault =
       variant === "default" ? `${theme.primaryBg} ${theme.primaryHover}` : "";
     return cn(
-      buttonContainerVariants({ variant, size }),
+      buttonVariants({ variant, size }),
       themeDefault,
       isDisabled() && "opacity-50",
       props.class,
+      props.className,
     );
   };
 
@@ -124,6 +126,10 @@ export function Button(props: ButtonProps) {
     <View
       testID={props.testID}
       role="button"
+      focusable={!isDisabled()}
+      disabled={isDisabled()}
+      focusVisibleStyle={focusRingStyle()}
+      accessibilityState={{ disabled: isDisabled(), busy: isLoading() }}
       accessibilityLabel={
         props.accessibilityLabel ??
         (props.label !== undefined ? resolve(props.label) : undefined)
@@ -137,7 +143,7 @@ export function Button(props: ButtonProps) {
       }
       class={containerClass()}
     >
-      <If when={Boolean(resolve(props.loading))}>
+      <If when={isLoading()}>
         <View class="size-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
       </If>
       <If when={props.label !== undefined}>

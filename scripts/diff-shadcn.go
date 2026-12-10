@@ -43,7 +43,7 @@ type compAnalysis struct {
 }
 
 var (
-	reExportDecl  = regexp.MustCompile(`(?m)^export\s+(?:async\s+)?(?:function|const|class)\s+([A-Z][A-Za-z0-9_]*)`)
+	reExportDecl  = regexp.MustCompile(`(?m)^export\s+(?:async\s+)?(?:function|const|class)\s+([A-Za-z_][A-Za-z0-9_]*)`)
 	reExportBlock = regexp.MustCompile(`(?s)export\s*\{([^}]+)\}`)
 	reIdent       = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_]*)(?:\s+as\s+([A-Za-z_][A-Za-z0-9_]*))?$`)
 	reVariantBlk  = regexp.MustCompile(`(?s)\bvariant\s*:\s*\{([^}]+)\}`)
@@ -67,7 +67,7 @@ func analyzeTSX(name, src string) compAnalysis {
 				if m[2] != "" {
 					sym = m[2]
 				}
-				if len(sym) > 0 && sym[0] >= 'A' && sym[0] <= 'Z' {
+				if len(sym) > 0 {
 					expSet[sym] = true
 				}
 			}

@@ -4,17 +4,13 @@ import { cn, cva } from "../lib/utils";
 
 export type AlertVariant = "default" | "destructive" | "success" | "warning";
 
-const alertVariants = cva("w-full gap-1 rounded-lg border px-4 py-3", {
+export const alertVariants = cva("w-full gap-1 rounded-lg border px-4 py-3", {
   variants: {
     variant: {
-      default:
-        "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
-      destructive:
-        "border-red-200 bg-red-50/70 dark:border-red-900/60 dark:bg-red-950/30",
-      success:
-        "border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/60 dark:bg-emerald-950/30",
-      warning:
-        "border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/30",
+      default: "border-border bg-card",
+      destructive: "border-destructive/50 bg-destructive/10",
+      success: "border-success/40 bg-success/10",
+      warning: "border-warning/40 bg-warning/10",
     },
   },
   defaultVariants: {
@@ -25,6 +21,7 @@ const alertVariants = cva("w-full gap-1 rounded-lg border px-4 py-3", {
 export interface AlertProps {
   variant?: AlertVariant;
   class?: string;
+  className?: string;
   testID?: string;
   children?: JSX.Element;
 }
@@ -33,33 +30,35 @@ export function Alert(props: AlertProps) {
   return (
     <View
       testID={props.testID}
-      class={cn(alertVariants({ variant: props.variant ?? "default" }), props.class)}
+      role="alert"
+      accessibilityLiveRegion="polite"
+      class={cn(alertVariants({ variant: props.variant ?? "default" }), props.class, props.className)}
     >
       {props.children}
     </View>
   );
 }
 
-export function AlertTitle(props: { text?: string; variant?: AlertVariant; class?: string; children?: JSX.Element }) {
+export function AlertTitle(props: { text?: string; variant?: AlertVariant; class?: string; className?: string; children?: JSX.Element }) {
   const color =
     props.variant === "destructive"
-      ? "text-red-700 dark:text-red-400"
+      ? "text-destructive"
       : props.variant === "success"
-        ? "text-emerald-700 dark:text-emerald-400"
+        ? "text-success"
         : props.variant === "warning"
-          ? "text-amber-700 dark:text-amber-400"
-          : "text-zinc-950 dark:text-zinc-50";
+          ? "text-warning"
+          : "text-card-foreground";
   return (
-    <Text class={cn("text-sm font-semibold tracking-tight", color, props.class)}>
+    <Text class={cn("text-sm font-semibold tracking-tight", color, props.class, props.className)}>
       {props.text}
       {props.children}
     </Text>
   );
 }
 
-export function AlertDescription(props: { text?: string; class?: string; children?: JSX.Element }) {
+export function AlertDescription(props: { text?: string; class?: string; className?: string; children?: JSX.Element }) {
   return (
-    <Text class={cn("text-xs text-zinc-600 dark:text-zinc-400", props.class)}>
+    <Text class={cn("text-xs text-muted-foreground", props.class, props.className)}>
       {props.text}
       {props.children}
     </Text>

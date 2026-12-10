@@ -1,26 +1,29 @@
 import { signal, Text, View } from "nsgo";
 import { Popover as BasePopover } from "nsgo/base";
 import { Icon } from "../lib/icons";
-import { MotionSurface } from "../lib/motion";
+import { MotionSurface, usePresence } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
 import { Calendar } from "./calendar";
+import { focusRingStyle } from "../theme/tokens";
 
 export interface DatePickerProps {
   value: MaybeAccessor<string>;
   onValueChange?: (isoDate: string) => void;
   placeholder?: string;
   class?: string;
+  className?: string;
   testID?: string;
 }
 
 export function DatePicker(props: DatePickerProps) {
   const open = signal(false);
+  const presence = usePresence(open, 130);
   const current = () => resolve(props.value);
 
   return (
     <BasePopover
       testID={props.testID ? `${props.testID}-popover` : undefined}
-      open={open()}
+      open={presence.mounted()}
       onPress
       placement="bottom"
       align="start"
@@ -33,17 +36,21 @@ export function DatePicker(props: DatePickerProps) {
         <View
           testID={props.testID}
           role="button"
+          focusable
+          focusVisibleStyle={focusRingStyle()}
+          accessibilityState={{ expanded: open() }}
           class={cn(
-            "h-9 w-full flex-row items-center justify-between rounded-md border border-zinc-200 bg-white px-3 shadow-xs transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900",
+            "h-9 w-full flex-row items-center justify-between rounded-md border border-border bg-background px-3 shadow-xs transition-colors hover:bg-muted/50",
             props.class,
+            props.className,
           )}
         >
           <Text
             class={cn(
               "font-mono text-xs",
               current()
-                ? "text-zinc-950 dark:text-zinc-50"
-                : "text-zinc-400 dark:text-zinc-500",
+                ? "text-foreground"
+                : "text-muted-foreground",
             )}
           >
             {current() || (props.placeholder ?? "Pick a date")}
@@ -52,7 +59,7 @@ export function DatePicker(props: DatePickerProps) {
         </View>
       }
     >
-      <MotionSurface preset="popover">
+      <MotionSurface open={presence.visible} preset="popover">
         <Calendar
           testID={props.testID ? `${props.testID}-cal` : undefined}
           value={props.value}

@@ -1,45 +1,90 @@
 import { context, signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Icon } from "../lib/icons";
-import { MotionSurface, useSpringValue } from "../lib/motion";
-import { cn } from "../lib/utils";
+import { MotionSurface, usePresence, useRovingKeyboard, useSpringValue } from "../lib/motion";
+import { cn, cva, resolve, type MaybeAccessor } from "../lib/utils";
+import { focusRingStyle } from "../theme/tokens";
 
 interface NavMenuContextValue {
   active: () => string;
   setActive: (id: string) => void;
+  registerTrigger: (id: string) => void;
+  setFocused: (focused: boolean) => void;
 }
 
 const NavMenuCtx = context<NavMenuContextValue>({
   active: () => "",
   setActive: () => {},
+  registerTrigger: () => {},
+  setFocused: () => {},
 });
 
+export const navigationMenuTriggerStyle = cva(
+  "flex-row items-center gap-1.5 rounded-md bg-background px-3 py-1.5 transition-colors hover:bg-muted",
+);
+
 export function NavigationMenu(props: {
+  value?: MaybeAccessor<string>;
   defaultValue?: string;
+  onValueChange?: (value: string) => void;
   class?: string;
+  className?: string;
   testID?: string;
   children?: JSX.Element;
 }) {
-  const active = signal(props.defaultValue ?? "");
+  const internal = signal(props.defaultValue ?? "");
+  const focused = signal(false);
+  const triggers: string[] = [];
+  const registerTrigger = (id: string) => {
+    if (id && !triggers.includes(id)) triggers.push(id);
+  };
+  const active = () =>
+    props.value !== undefined ? resolve(props.value) : internal();
+  const setActive = (id: string) => {
+    if (props.value === undefined) internal.set(id);
+    props.onValueChange?.(id);
+  };
+
+  useRovingKeyboard({
+    active: () => focused() || active() !== "",
+    count: () => triggers.length,
+    index: () => triggers.indexOf(active()),
+    setIndex: (idx) => {
+      const id = triggers[idx];
+      if (id !== undefined) setActive(id);
+    },
+    orientation: "horizontal",
+    onEscape: () => setActive(""),
+  });
+
   return (
-    <NavMenuCtx.Provider value={{ active, setActive: (id) => active.set(id) }}>
-      <View testID={props.testID} class={cn("relative gap-2", props.class)}>
+    <NavMenuCtx.Provider
+      value={{
+        active,
+        setActive,
+        registerTrigger,
+        setFocused: (v) => focused.set(v),
+      }}
+    >
+      <View testID={props.testID} role="navigation" class={cn("relative gap-2", props.class, props.className)}>
         {props.children}
       </View>
     </NavMenuCtx.Provider>
   );
 }
 
-export function NavigationMenuList(props: { class?: string; children?: JSX.Element }) {
+export function NavigationMenuList(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("flex-row items-center gap-1 rounded-lg border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-950", props.class)}>
+    <View class={cn("flex-row items-center gap-1 rounded-lg border border-border bg-background p-1", props.class, props.className)}>
       {props.children}
     </View>
   );
 }
 
-export function NavigationMenuItem(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("relative", props.class)}>{props.children}</View>;
+export function NavigationMenuItem(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("relative", props.class, props.className)}>{props.children}</View>;
 }
 
 export function NavigationMenuTrigger(props: {
@@ -47,10 +92,12 @@ export function NavigationMenuTrigger(props: {
   label?: string;
   onPress?: () => void;
   class?: string;
+  className?: string;
   testID?: string;
   children?: JSX.Element;
 }) {
   const ctx = NavMenuCtx();
+  if (props.value) ctx.registerTrigger(props.value);
   const isOpen = () => Boolean(props.value) && ctx.active() === props.value;
   const spin = useSpringValue(() => (isOpen() ? 1 : 0), { stiffness: 380, damping: 28 });
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
@@ -58,6 +105,11 @@ export function NavigationMenuTrigger(props: {
     <View
       testID={props.testID}
       role="button"
+      focusable
+      focusVisibleStyle={focusRingStyle()}
+      accessibilityState={{ expanded: isOpen() }}
+      onFocus={() => ctx.setFocused(true)}
+      onBlur={() => ctx.setFocused(false)}
       onPress={() => {
         if (props.value) {
           ctx.setActive(isOpen() ? "" : props.value);
@@ -65,15 +117,14 @@ export function NavigationMenuTrigger(props: {
         props.onPress?.();
       }}
       class={cn(
-        "flex-row items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors",
-        isOpen()
-          ? "bg-zinc-100 dark:bg-zinc-800"
-          : "hover:bg-zinc-100 dark:hover:bg-zinc-800/70",
+        navigationMenuTriggerStyle(),
+        isOpen() && "bg-muted",
         props.class,
+        props.className,
       )}
     >
       <If when={Boolean(props.label)}>
-        <Text class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{props.label}</Text>
+        <Text class="text-sm font-medium text-foreground">{props.label}</Text>
       </If>
       {props.children}
       <Icon name="chevron-down" size={13} tone="muted" rotate={rotate} />
@@ -84,17 +135,21 @@ export function NavigationMenuTrigger(props: {
 export function NavigationMenuContent(props: {
   value?: string;
   class?: string;
+  className?: string;
   children?: JSX.Element;
 }) {
   const ctx = NavMenuCtx();
   const visible = () => !props.value || ctx.active() === props.value;
+  const presence = usePresence(visible, 130);
   return (
-    <If when={visible()}>
+    <If when={presence.mounted()}>
       <MotionSurface
+        open={presence.visible}
         preset="panel"
         class={cn(
-          "mt-1 rounded-xl border border-zinc-200 bg-white p-3 shadow-md dark:border-zinc-800 dark:bg-zinc-950",
+          "mt-1 rounded-xl border border-border bg-popover p-3 shadow-md",
           props.class,
+          props.className,
         )}
       >
         {props.children}
@@ -108,29 +163,33 @@ export function NavigationMenuLink(props: {
   description?: string;
   onPress?: () => void;
   class?: string;
+  className?: string;
   children?: JSX.Element;
 }) {
   return (
     <View
-      role="button"
+      role="link"
+      focusable
+      focusVisibleStyle={focusRingStyle()}
       onPress={props.onPress}
-      class={cn("gap-0.5 rounded-md px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800", props.class)}
+      class={cn("gap-0.5 rounded-md px-3 py-2 hover:bg-muted", props.class, props.className)}
     >
       <If when={Boolean(props.title)}>
-        <Text class="text-sm font-medium text-zinc-950 dark:text-zinc-50">{props.title}</Text>
+        <Text class="text-sm font-medium text-popover-foreground">{props.title}</Text>
       </If>
       <If when={Boolean(props.description)}>
-        <Text class="text-xs text-zinc-500 dark:text-zinc-400">{props.description}</Text>
+        <Text class="text-xs text-muted-foreground">{props.description}</Text>
       </If>
       {props.children}
     </View>
   );
 }
 
-export function NavigationMenuViewport(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("w-full", props.class)}>{props.children}</View>;
+export function NavigationMenuViewport(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full", props.class, props.className)}>{props.children}</View>;
 }
 
-export function NavigationMenuIndicator(props: { class?: string }) {
-  return <View class={cn("h-0.5 w-4 self-center rounded-full bg-zinc-400 dark:bg-zinc-600", props.class)} />;
+export function NavigationMenuIndicator(props: { class?: string; className?: string }) {
+  return <View class={cn("h-0.5 w-4 self-center rounded-full bg-muted-foreground", props.class, props.className)} />;
 }

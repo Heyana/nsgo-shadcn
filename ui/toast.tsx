@@ -2,6 +2,7 @@ import { LayoutAnimation, signal, Text, View } from "nsgo";
 import { Icon } from "../lib/icons";
 import { MotionSurface } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { focusRingStyle } from "../theme/tokens";
 
 export type ToastVariant = "default" | "success" | "destructive";
 
@@ -10,6 +11,7 @@ export interface ToastItem {
   title: string;
   description?: string;
   variant: ToastVariant;
+  closing?: boolean;
 }
 
 let nextToastId = 1;
@@ -30,6 +32,7 @@ export function toast(options: {
       title: options.title,
       description: options.description,
       variant: options.variant ?? "default",
+      closing: false,
     },
   ]);
   const ms = options.durationMs ?? 3200;
@@ -40,33 +43,51 @@ export function toast(options: {
 }
 
 export function dismissToast(id: number) {
-  LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
-  toasts.update((list) => list.filter((t) => t.id !== id));
+  let alreadyClosing = true;
+  toasts.update((list) =>
+    list.map((t) => {
+      if (t.id === id && !t.closing) {
+        alreadyClosing = false;
+        return { ...t, closing: true };
+      }
+      return t;
+    }),
+  );
+  if (alreadyClosing) return;
+  setTimeout(() => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
+    toasts.update((list) => list.filter((t) => t.id !== id));
+  }, 160);
 }
 
-export function Toaster(props: { class?: string }) {
+export function Toaster(props: { class?: string; className?: string }) {
   return (
     <If when={toasts().length > 0}>
       <View
         testID="toaster"
+        role="region"
+        accessibilityLiveRegion="polite"
         style={{ pointerEvents: "box-none" }}
         class={cn(
           "absolute bottom-4 right-4 z-50 w-80 max-w-full gap-2",
           props.class,
+          props.className,
         )}
       >
         <Each of={toasts()} key={(t) => t.id}>
           {(item) => (
             <MotionSurface
+              open={() => !item().closing}
               preset="toast"
+              role="status"
               testID={`toast-${item().id}`}
               class={cn(
                 "flex-row items-start justify-between gap-3 rounded-lg border p-3.5 shadow-lg",
                 item().variant === "destructive"
-                  ? "border-red-300 bg-red-600 dark:border-red-800"
+                  ? "border-destructive bg-destructive"
                   : item().variant === "success"
-                    ? "border-emerald-200 bg-white dark:border-emerald-800 dark:bg-zinc-950"
-                    : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
+                    ? "border-success/40 bg-card"
+                    : "border-border bg-card",
               )}
             >
               <View class="flex-1 gap-0.5">
@@ -75,7 +96,7 @@ export function Toaster(props: { class?: string }) {
                     "text-sm font-semibold",
                     item().variant === "destructive"
                       ? "text-white"
-                      : "text-zinc-950 dark:text-zinc-50",
+                      : "text-card-foreground",
                   )}
                 >
                   {item().title}
@@ -85,8 +106,8 @@ export function Toaster(props: { class?: string }) {
                     class={cn(
                       "text-xs",
                       item().variant === "destructive"
-                        ? "text-red-100"
-                        : "text-zinc-500 dark:text-zinc-400",
+                        ? "text-white/85"
+                        : "text-muted-foreground",
                     )}
                   >
                     {item().description}
@@ -95,15 +116,16 @@ export function Toaster(props: { class?: string }) {
               </View>
               <View
                 role="button"
+                focusable
+                focusVisibleStyle={focusRingStyle()}
                 accessibilityLabel="Dismiss toast"
                 onPress={() => dismissToast(item().id)}
-                class="size-6 items-center justify-center rounded hover:bg-black/10 dark:hover:bg-white/10"
+                class="size-6 items-center justify-center rounded hover:bg-muted/50"
               >
                 <Icon
                   name="x"
                   size={13}
-                  color={item().variant === "destructive" ? "#ffffff" : undefined}
-                  tone={item().variant === "destructive" ? "default" : "muted"}
+                  tone={item().variant === "destructive" ? "inverted" : "muted"}
                 />
               </View>
             </MotionSurface>

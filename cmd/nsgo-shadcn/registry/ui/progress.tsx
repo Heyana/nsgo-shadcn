@@ -6,24 +6,30 @@ export interface ProgressProps {
   value: MaybeAccessor<number>;
   max?: number;
   class?: string;
+  className?: string;
   indicatorClass?: string;
   testID?: string;
+  accessibilityLabel?: string;
 }
 
 export function Progress(props: ProgressProps) {
   const max = props.max ?? 100;
-  const pct = () => {
+  const now = () => {
     const raw = resolve(props.value);
-    const clamped = Math.max(0, Math.min(max, raw));
-    return Math.round((clamped / max) * 100);
+    return Math.max(0, Math.min(max, raw));
   };
+  const pct = () => Math.round((now() / max) * 100);
 
   return (
     <View
       testID={props.testID}
+      role="progressbar"
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityValue={{ min: 0, max, now: now(), text: `${pct()}%` }}
       class={cn(
-        "h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800",
+        "h-2 w-full overflow-hidden rounded-full bg-secondary",
         props.class,
+        props.className,
       )}
     >
       <View

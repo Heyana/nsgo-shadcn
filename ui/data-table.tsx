@@ -6,6 +6,7 @@ import { Input } from "./input";
 import { Checkbox } from "./checkbox";
 import { Pagination } from "./pagination";
 import { Empty } from "./empty";
+import { focusRingStyle } from "../theme/tokens";
 
 export interface DataTableColumn<T> {
   key: keyof T & string;
@@ -24,6 +25,7 @@ export interface DataTableProps<T extends { id: string }> {
   selectable?: boolean;
   onSelectionChange?: (ids: string[]) => void;
   class?: string;
+  className?: string;
   testID?: string;
 }
 
@@ -83,7 +85,7 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
   };
 
   return (
-    <View testID={props.testID} class={cn("w-full gap-3", props.class)}>
+    <View testID={props.testID} class={cn("w-full gap-3", props.class, props.className)}>
       <View class="flex-row flex-wrap items-center justify-between gap-2">
         <View class="w-64 max-w-full">
           <Input
@@ -96,7 +98,7 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
             placeholder={props.searchPlaceholder ?? "Filter rows..."}
           />
         </View>
-        <Text class="text-xs text-zinc-500 dark:text-zinc-400">
+        <Text class="text-xs text-muted-foreground">
           {selectedIds().length > 0
             ? `${selectedIds().length} selected · `
             : ""}
@@ -104,18 +106,18 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
         </Text>
       </View>
 
-      <View class="w-full overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
-        <View class="flex-row items-center border-b border-zinc-200 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/60">
+      <View class="w-full overflow-hidden rounded-lg border border-border">
+        <View class="flex-row items-center border-b border-border bg-muted/50">
           <If when={Boolean(props.selectable)}>
             <View class="w-10 items-center justify-center py-2.5">
-              <Text class="text-[11px] font-semibold text-zinc-400">#</Text>
+              <Text class="text-[11px] font-semibold text-muted-foreground">#</Text>
             </View>
           </If>
           <Each of={props.columns} key={(c) => c.key}>
             {(col) => (
               <View
                 testID={props.testID ? `${props.testID}-sort-${col().key}` : undefined}
-                onPress={() => {
+                role="button" focusable focusVisibleStyle={focusRingStyle()} accessibilityState={{ selected: sortKey() === col().key }} onPress={() => {
                   if (col().sortable) toggleSort(col().key);
                 }}
                 class={cn(
@@ -123,7 +125,7 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
                   col().align === "right" && "justify-end",
                 )}
               >
-                <Text class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <Text class="text-xs font-medium text-muted-foreground">
                   {col().header}
                 </Text>
                 <If when={Boolean(col().sortable)}>
@@ -154,7 +156,7 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
         >
           <Each of={pagedRows()} key={(r) => r.id}>
             {(row) => (
-              <View class="flex-row items-center border-b border-zinc-200 last:border-b-0 hover:bg-zinc-50/70 dark:border-zinc-800 dark:hover:bg-zinc-900/50">
+              <View class="flex-row items-center border-b border-border last:border-b-0 hover:bg-muted/50">
                 <If when={Boolean(props.selectable)}>
                   <View class="w-10 items-center justify-center py-2.5">
                     <Checkbox
@@ -175,7 +177,7 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
                       <If
                         when={Boolean(col().cell)}
                         else={
-                          <Text class="text-sm text-zinc-900 dark:text-zinc-100">
+                          <Text class="text-sm text-foreground">
                             {String((row() as Record<string, unknown>)[col().key] ?? "")}
                           </Text>
                         }

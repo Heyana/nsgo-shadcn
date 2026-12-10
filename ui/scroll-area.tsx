@@ -5,6 +5,7 @@ import { cn } from "../lib/utils";
 export interface ScrollAreaProps {
   horizontal?: boolean;
   class?: string;
+  className?: string;
   testID?: string;
   children?: JSX.Element;
 }
@@ -15,8 +16,9 @@ export function ScrollArea(props: ScrollAreaProps) {
       testID={props.testID}
       horizontal={props.horizontal}
       class={cn(
-        "rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
+        "rounded-lg border border-border bg-background",
         props.class,
+        props.className,
       )}
     >
       {props.children}
@@ -27,13 +29,15 @@ export function ScrollArea(props: ScrollAreaProps) {
 export function ScrollBar(props: {
   orientation?: "vertical" | "horizontal";
   class?: string;
+  className?: string;
 }) {
   return (
     <View
       class={cn(
         props.orientation === "horizontal" ? "h-1.5 w-full" : "h-full w-1.5",
-        "rounded-full bg-zinc-200/70 dark:bg-zinc-800/70",
+        "rounded-full bg-muted/70",
         props.class,
+        props.className,
       )}
     />
   );

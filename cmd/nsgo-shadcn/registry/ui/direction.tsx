@@ -13,6 +13,7 @@ export function useDirection(): Direction {
 export interface DirectionProviderProps {
   dir?: Direction;
   class?: string;
+  className?: string;
   children?: JSX.Element;
 }
 
@@ -20,7 +21,7 @@ export function DirectionProvider(props: DirectionProviderProps) {
   const dir = props.dir ?? "ltr";
   return (
     <DirectionCtx.Provider value={dir}>
-      <View class={cn(dir === "rtl" ? "items-end" : "items-start", props.class)}>
+      <View class={cn(dir === "rtl" ? "items-end" : "items-start", props.class, props.className)}>
         {props.children}
       </View>
     </DirectionCtx.Provider>

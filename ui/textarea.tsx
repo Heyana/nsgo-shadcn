@@ -1,30 +1,33 @@
 import { Input as BaseInput } from "nsgo/base";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
-import { currentTheme } from "../theme/tokens";
+import { currentTheme, focusRingStyle } from "../theme/tokens";
 
 export interface TextareaProps {
   value?: MaybeAccessor<string>;
+  defaultValue?: string;
   placeholder?: string;
   disabled?: MaybeAccessor<boolean>;
   invalid?: MaybeAccessor<boolean>;
   onChange?: (value: string) => void;
   class?: string;
+  className?: string;
   testID?: string;
   accessibilityLabel?: string;
 }
 
 export function Textarea(props: TextareaProps) {
+  const isInvalid = () => Boolean(resolve(props.invalid));
+  const isDisabled = () => Boolean(resolve(props.disabled));
   const areaClass = () => {
     const theme = currentTheme();
-    const inv = Boolean(resolve(props.invalid));
-    const dis = Boolean(resolve(props.disabled));
     return cn(
-      "min-h-20 w-full rounded-md border bg-white px-3 py-2 text-sm text-zinc-950 transition-colors duration-150 dark:bg-zinc-950 dark:text-zinc-50",
-      inv
-        ? "border-red-500 focus:border-red-600 dark:border-red-500"
-        : `border-zinc-200 dark:border-zinc-800 ${theme.ring}`,
-      dis && "opacity-50",
+      "min-h-20 w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors duration-150",
+      isInvalid()
+        ? "border-destructive focus:border-destructive"
+        : `border-input ${theme.ring}`,
+      isDisabled() && "opacity-50",
       props.class,
+      props.className,
     );
   };
 
@@ -33,9 +36,12 @@ export function Textarea(props: TextareaProps) {
       testID={props.testID}
       multiline
       value={props.value !== undefined ? resolve(props.value) : undefined}
+      defaultValue={props.defaultValue}
       placeholder={props.placeholder}
-      disabled={props.disabled !== undefined ? resolve(props.disabled) : undefined}
+      disabled={props.disabled !== undefined ? isDisabled() : undefined}
+      focusVisibleStyle={focusRingStyle()}
       accessibilityLabel={props.accessibilityLabel}
+      accessibilityState={{ disabled: isDisabled(), invalid: isInvalid() }}
       onChange={(e) => props.onChange?.(e.value)}
       class={areaClass()}
     />

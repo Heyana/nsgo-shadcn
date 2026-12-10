@@ -5,6 +5,7 @@ import { cn } from "../lib/utils";
 export interface KbdProps {
   keys?: string;
   class?: string;
+  className?: string;
   children?: JSX.Element;
 }
 
@@ -12,12 +13,13 @@ export function Kbd(props: KbdProps) {
   return (
     <View
       class={cn(
-        "items-center justify-center rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 dark:border-zinc-700 dark:bg-zinc-800",
+        "items-center justify-center rounded border border-border bg-muted px-1.5 py-0.5",
         props.class,
+        props.className,
       )}
     >
       <If when={Boolean(props.keys)}>
-        <Text class="font-mono text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+        <Text class="font-mono text-[11px] font-medium text-muted-foreground">
           {props.keys}
         </Text>
       </If>
@@ -26,9 +28,10 @@ export function Kbd(props: KbdProps) {
   );
 }
 
-export function KbdGroup(props: { class?: string; children?: JSX.Element }) {
+export function KbdGroup(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("flex-row items-center gap-1", props.class)}>
+    <View class={cn("flex-row items-center gap-1", props.class, props.className)}>
       {props.children}
     </View>
   );

@@ -2,6 +2,7 @@ import { Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { cn, type MaybeAccessor } from "../lib/utils";
 import { Select } from "./select";
+import { focusRingStyle } from "../theme/tokens";
 
 export interface NativeSelectOptionItem {
   value: string;
@@ -14,6 +15,7 @@ export interface NativeSelectProps {
   placeholder?: string;
   onValueChange?: (value: string) => void;
   class?: string;
+  className?: string;
   testID?: string;
   children?: JSX.Element;
 }
@@ -27,16 +29,21 @@ export function NativeSelect(props: NativeSelectProps) {
         options={props.options}
         placeholder={props.placeholder}
         onValueChange={props.onValueChange}
-        class={props.class}
+        class={cn(props.class, props.className)}
       />
     );
   }
   return (
     <View
       testID={props.testID}
+      role="combobox"
+      focusable
+      focusVisibleStyle={focusRingStyle()}
+      accessibilityState={{ disabled: false }}
       class={cn(
-        "h-9 w-full flex-row items-center justify-between rounded-md border border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950",
+        "h-9 w-full flex-row items-center justify-between rounded-md border border-border bg-background px-3",
         props.class,
+        props.className,
       )}
     >
       {props.children}
@@ -46,17 +53,18 @@ export function NativeSelect(props: NativeSelectProps) {
 
 export function NativeSelectOption(props: { value: string; label?: string; children?: JSX.Element }) {
   return (
-    <Text class="text-sm text-zinc-900 dark:text-zinc-100">
+    <Text class="text-sm text-foreground">
       {props.label ?? props.value}
       {props.children}
     </Text>
   );
 }
 
-export function NativeSelectOptGroup(props: { label: string; class?: string; children?: JSX.Element }) {
+export function NativeSelectOptGroup(props: { label: string; class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <View class={cn("gap-1 py-1", props.class)}>
-      <Text class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{props.label}</Text>
+    <View class={cn("gap-1 py-1", props.class, props.className)}>
+      <Text class="text-xs font-semibold text-muted-foreground">{props.label}</Text>
       {props.children}
     </View>
   );

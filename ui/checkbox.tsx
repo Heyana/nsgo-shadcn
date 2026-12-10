@@ -1,20 +1,25 @@
-import { Text, View } from "nsgo";
+import { signal, Text, View } from "nsgo";
 import { Icon } from "../lib/icons";
 import { useSpringValue } from "../lib/motion";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
-import { currentTheme } from "../theme/tokens";
+import {currentTheme, focusRingStyle } from "../theme/tokens";
 
 export interface CheckboxProps {
-  checked: MaybeAccessor<boolean>;
+  checked?: MaybeAccessor<boolean>;
+  defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: MaybeAccessor<boolean>;
   label?: string;
   class?: string;
+  className?: string;
   testID?: string;
+  accessibilityLabel?: string;
 }
 
 export function Checkbox(props: CheckboxProps) {
-  const isChecked = () => Boolean(resolve(props.checked));
+  const internal = signal(Boolean(props.defaultChecked));
+  const isChecked = () =>
+    props.checked !== undefined ? Boolean(resolve(props.checked)) : internal();
   const isDisabled = () => Boolean(resolve(props.disabled));
   const checkScale = useSpringValue(() => (isChecked() ? 1 : 0.4), {
     stiffness: 480,
@@ -23,19 +28,28 @@ export function Checkbox(props: CheckboxProps) {
   });
 
   const toggle = () => {
-    if (!isDisabled()) props.onCheckedChange?.(!isChecked());
+    if (isDisabled()) return;
+    const next = !isChecked();
+    if (props.checked === undefined) internal.set(next);
+    props.onCheckedChange?.(next);
   };
 
   return (
     <View
       testID={props.testID}
       role="checkbox"
+      focusable={!isDisabled()}
+      focusVisibleStyle={focusRingStyle()}
+      disabled={isDisabled()}
       checked={isChecked()}
+      accessibilityLabel={props.accessibilityLabel ?? props.label}
+      accessibilityState={{ checked: isChecked(), disabled: isDisabled() }}
       onPress={toggle}
       class={cn(
         "flex-row items-center gap-2.5",
         isDisabled() && "opacity-50",
         props.class,
+        props.className,
       )}
     >
       <View
@@ -43,7 +57,7 @@ export function Checkbox(props: CheckboxProps) {
           "size-4.5 items-center justify-center rounded border transition-all duration-150 ease-out active:scale-90",
           isChecked()
             ? cn("border-transparent", currentTheme().primaryBg)
-            : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950",
+            : "border-input bg-background",
         )}
       >
         <If when={isChecked()}>
@@ -57,7 +71,7 @@ export function Checkbox(props: CheckboxProps) {
         </If>
       </View>
       <If when={Boolean(props.label)}>
-        <Text class="text-sm text-zinc-900 dark:text-zinc-100">
+        <Text class="text-sm text-foreground">
           {props.label}
         </Text>
       </If>

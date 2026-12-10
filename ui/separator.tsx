@@ -4,6 +4,7 @@ import { cn } from "../lib/utils";
 export interface SeparatorProps {
   orientation?: "horizontal" | "vertical";
   class?: string;
+  className?: string;
 }
 
 export function Separator(props: SeparatorProps) {
@@ -11,9 +12,10 @@ export function Separator(props: SeparatorProps) {
   return (
     <View
       class={cn(
-        "bg-zinc-200 dark:bg-zinc-800",
+        "bg-muted",
         vertical ? "h-full w-px" : "h-px w-full",
         props.class,
+        props.className,
       )}
     />
   );

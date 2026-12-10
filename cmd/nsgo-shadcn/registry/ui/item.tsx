@@ -10,8 +10,8 @@ const itemVariants = cva("w-full flex-row items-center gap-3 rounded-lg transiti
   variants: {
     variant: {
       default: "bg-transparent",
-      outline: "border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950",
-      muted: "bg-zinc-100/70 dark:bg-zinc-900/70",
+      outline: "border border-border bg-background",
+      muted: "bg-muted/70",
     },
     size: {
       default: "p-4",
@@ -28,8 +28,8 @@ const itemMediaVariants = cva("shrink-0 items-center justify-center", {
   variants: {
     variant: {
       default: "bg-transparent",
-      icon: "size-8 rounded-md border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900",
-      image: "size-10 overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-800",
+      icon: "size-8 rounded-md border border-border bg-muted",
+      image: "size-10 overflow-hidden rounded-md bg-muted",
     },
   },
   defaultVariants: {
@@ -37,12 +37,13 @@ const itemMediaVariants = cva("shrink-0 items-center justify-center", {
   },
 });
 
-export function ItemGroup(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("w-full gap-2", props.class)}>{props.children}</View>;
+export function ItemGroup(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full gap-2", props.class, props.className)}>{props.children}</View>;
 }
 
-export function ItemSeparator(props: { class?: string }) {
-  return <View class={cn("h-px w-full bg-zinc-200 dark:bg-zinc-800", props.class)} />;
+export function ItemSeparator(props: { class?: string; className?: string }) {
+  return <View class={cn("h-px w-full bg-muted", props.class, props.className)} />;
 }
 
 export function Item(props: {
@@ -50,6 +51,7 @@ export function Item(props: {
   size?: ItemSize;
   onPress?: () => void;
   class?: string;
+  className?: string;
   children?: JSX.Element;
 }) {
   return (
@@ -58,8 +60,9 @@ export function Item(props: {
       onPress={props.onPress}
       class={cn(
         itemVariants({ variant: props.variant ?? "default", size: props.size ?? "default" }),
-        props.onPress && "hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60",
+        props.onPress && "hover:bg-muted/80",
         props.class,
+        props.className,
       )}
     >
       {props.children}
@@ -70,45 +73,52 @@ export function Item(props: {
 export function ItemMedia(props: {
   variant?: ItemMediaVariant;
   class?: string;
+  className?: string;
   children?: JSX.Element;
 }) {
   return (
-    <View class={cn(itemMediaVariants({ variant: props.variant ?? "default" }), props.class)}>
+    <View class={cn(itemMediaVariants({ variant: props.variant ?? "default" }), props.class, props.className)}>
       {props.children}
     </View>
   );
 }
 
-export function ItemContent(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("flex-1 gap-0.5", props.class)}>{props.children}</View>;
+export function ItemContent(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-1 gap-0.5", props.class, props.className)}>{props.children}</View>;
 }
 
-export function ItemTitle(props: { text?: string; class?: string; children?: JSX.Element }) {
+export function ItemTitle(props: { text?: string; class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <Text class={cn("text-sm font-medium text-zinc-950 dark:text-zinc-50", props.class)}>
+    <Text class={cn("text-sm font-medium text-foreground", props.class, props.className)}>
       {props.text}
       {props.children}
     </Text>
   );
 }
 
-export function ItemDescription(props: { text?: string; class?: string; children?: JSX.Element }) {
+export function ItemDescription(props: { text?: string; class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <Text class={cn("text-xs text-zinc-500 dark:text-zinc-400", props.class)}>
+    <Text class={cn("text-xs text-muted-foreground", props.class, props.className)}>
       {props.text}
       {props.children}
     </Text>
   );
 }
 
-export function ItemActions(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("flex-row items-center gap-2", props.class)}>{props.children}</View>;
+export function ItemActions(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("flex-row items-center gap-2", props.class, props.className)}>{props.children}</View>;
 }
 
-export function ItemHeader(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("w-full flex-row items-center justify-between gap-2", props.class)}>{props.children}</View>;
+export function ItemHeader(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full flex-row items-center justify-between gap-2", props.class, props.className)}>{props.children}</View>;
 }
 
-export function ItemFooter(props: { class?: string; children?: JSX.Element }) {
-  return <View class={cn("w-full flex-row items-center justify-between gap-2 pt-1", props.class)}>{props.children}</View>;
+export function ItemFooter(props: { class?: string;
+  className?: string; children?: JSX.Element }) {
+  return <View class={cn("w-full flex-row items-center justify-between gap-2 pt-1", props.class, props.className)}>{props.children}</View>;
 }

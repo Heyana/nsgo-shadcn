@@ -7,7 +7,7 @@ import { Textarea } from "./textarea";
 export type InputGroupButtonSize = "xs" | "sm" | "icon-xs" | "icon-sm";
 
 const inputGroupButtonVariants = cva(
-  "flex-row items-center justify-center rounded-sm transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800",
+  "flex-row items-center justify-center rounded-sm transition-colors hover:bg-muted",
   {
     variants: {
       size: {
@@ -23,13 +23,15 @@ const inputGroupButtonVariants = cva(
   },
 );
 
-export function InputGroup(props: { class?: string; testID?: string; children?: JSX.Element }) {
+export function InputGroup(props: { class?: string;
+  className?: string; testID?: string; children?: JSX.Element }) {
   return (
     <View
       testID={props.testID}
       class={cn(
-        "w-full flex-row items-center rounded-md border border-zinc-200 bg-white px-2 shadow-xs dark:border-zinc-800 dark:bg-zinc-950",
+        "w-full flex-row items-center rounded-md border border-border bg-background px-2 shadow-xs",
         props.class,
+        props.className,
       )}
     >
       {props.children}
@@ -40,18 +42,20 @@ export function InputGroup(props: { class?: string; testID?: string; children?: 
 export function InputGroupAddon(props: {
   align?: "inline-start" | "inline-end" | "block-start" | "block-end";
   class?: string;
+  className?: string;
   children?: JSX.Element;
 }) {
   return (
-    <View class={cn("flex-row items-center gap-1.5 px-1", props.class)}>
+    <View class={cn("flex-row items-center gap-1.5 px-1", props.class, props.className)}>
       {props.children}
     </View>
   );
 }
 
-export function InputGroupText(props: { text?: string; class?: string; children?: JSX.Element }) {
+export function InputGroupText(props: { text?: string; class?: string;
+  className?: string; children?: JSX.Element }) {
   return (
-    <Text class={cn("text-xs text-zinc-500 dark:text-zinc-400", props.class)}>
+    <Text class={cn("text-xs text-muted-foreground", props.class, props.className)}>
       {props.text}
       {props.children}
     </Text>
@@ -63,6 +67,7 @@ export function InputGroupButton(props: {
   label?: string;
   onPress?: () => void;
   class?: string;
+  className?: string;
   testID?: string;
   children?: JSX.Element;
 }) {
@@ -71,10 +76,10 @@ export function InputGroupButton(props: {
       testID={props.testID}
       role="button"
       onPress={props.onPress}
-      class={cn(inputGroupButtonVariants({ size: props.size ?? "xs" }), props.class)}
+      class={cn(inputGroupButtonVariants({ size: props.size ?? "xs" }), props.class, props.className)}
     >
       <If when={Boolean(props.label)}>
-        <Text class="text-xs font-medium text-zinc-700 dark:text-zinc-200">{props.label}</Text>
+        <Text class="text-xs font-medium text-foreground">{props.label}</Text>
       </If>
       {props.children}
     </View>
@@ -88,6 +93,7 @@ export function InputGroupInput(props: {
   onChange?: (value: string) => void;
   onSubmit?: (text: string) => void;
   class?: string;
+  className?: string;
   testID?: string;
 }) {
   return (
@@ -99,8 +105,9 @@ export function InputGroupInput(props: {
       onChange={(e) => props.onChange?.(e.value)}
       onSubmit={(e) => props.onSubmit?.(e.text)}
       class={cn(
-        "h-9 flex-1 bg-transparent px-1.5 text-sm text-zinc-950 dark:text-zinc-50",
+        "h-9 flex-1 bg-transparent px-1.5 text-sm text-foreground",
         props.class,
+        props.className,
       )}
     />
   );
@@ -111,6 +118,7 @@ export function InputGroupTextarea(props: {
   placeholder?: string;
   onChange?: (value: string) => void;
   class?: string;
+  className?: string;
   testID?: string;
 }) {
   return (
@@ -119,7 +127,7 @@ export function InputGroupTextarea(props: {
       value={props.value}
       placeholder={props.placeholder}
       onChange={props.onChange}
-      class={cn("border-0 bg-transparent shadow-none", props.class)}
+      class={cn("border-0 bg-transparent shadow-none", props.class, props.className)}
     />
   );
 }

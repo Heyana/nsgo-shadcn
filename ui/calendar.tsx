@@ -2,13 +2,15 @@ import { signal, Text, View } from "nsgo";
 import type { JSX } from "nsgo";
 import { Icon } from "../lib/icons";
 import { cn, resolve, type MaybeAccessor } from "../lib/utils";
-import { currentTheme } from "../theme/tokens";
+import {currentTheme, focusRingStyle } from "../theme/tokens";
 
 export interface CalendarProps {
   /** Selected date in YYYY-MM-DD format. */
   value?: MaybeAccessor<string>;
+  defaultValue?: string;
   onValueChange?: (isoDate: string) => void;
   class?: string;
+  className?: string;
   testID?: string;
 }
 
@@ -18,6 +20,7 @@ export interface CalendarDayButtonProps {
   disabled?: boolean;
   onPress?: () => void;
   class?: string;
+  className?: string;
   testID?: string;
   children?: JSX.Element;
 }
@@ -27,14 +30,19 @@ export function CalendarDayButton(props: CalendarDayButtonProps) {
     <View
       testID={props.testID}
       role="button"
+      focusable={!props.disabled}
+      disabled={props.disabled}
+      focusVisibleStyle={focusRingStyle()}
+      accessibilityState={{ selected: Boolean(props.selected), disabled: Boolean(props.disabled) }}
       onPress={props.disabled ? undefined : props.onPress}
       class={cn(
         "h-8 items-center justify-center rounded-md transition-colors active:scale-95",
         props.disabled && "opacity-40",
         props.selected
           ? currentTheme().primaryBg
-          : "hover:bg-zinc-100 dark:hover:bg-zinc-800",
+          : "hover:bg-muted",
         props.class,
+        props.className,
       )}
     >
       <Text
@@ -42,7 +50,7 @@ export function CalendarDayButton(props: CalendarDayButtonProps) {
           "text-xs font-medium",
           props.selected
             ? currentTheme().primaryText
-            : "text-zinc-800 dark:text-zinc-200",
+            : "text-foreground",
         )}
       >
         {props.children ?? props.day}
@@ -75,11 +83,16 @@ function parseYM(iso?: string): { year: number; month: number } {
 }
 
 export function Calendar(props: CalendarProps) {
-  const initial = parseYM(props.value !== undefined ? resolve(props.value) : undefined);
+  const internal = signal(props.defaultValue ?? "");
+  const initial = parseYM(props.value !== undefined ? resolve(props.value) : props.defaultValue);
   const viewYear = signal(initial.year);
   const viewMonth = signal(initial.month);
 
-  const selected = () => (props.value !== undefined ? resolve(props.value) : "");
+  const selected = () => (props.value !== undefined ? resolve(props.value) : internal());
+  const selectDate = (iso: string) => {
+    if (props.value === undefined) internal.set(iso);
+    props.onValueChange?.(iso);
+  };
 
   const prevMonth = () => {
     if (viewMonth() === 0) {
@@ -119,27 +132,34 @@ export function Calendar(props: CalendarProps) {
     <View
       testID={props.testID}
       class={cn(
-        "w-72 gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-950",
+        "w-72 gap-3 rounded-xl border border-border bg-background p-3.5",
         props.class,
+        props.className,
       )}
     >
       <View class="flex-row items-center justify-between">
         <View
           testID={props.testID ? `${props.testID}-prev` : undefined}
           role="button"
+          focusable
+          focusVisibleStyle={focusRingStyle()}
+          accessibilityLabel="Previous month"
           onPress={prevMonth}
-          class="size-7 items-center justify-center rounded-md border border-zinc-200 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800"
+          class="size-7 items-center justify-center rounded-md border border-border hover:bg-muted active:scale-95"
         >
           <Icon name="chevron-left" size={14} />
         </View>
-        <Text class="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+        <Text class="text-sm font-semibold text-foreground">
           {MONTHS[viewMonth()]} {viewYear()}
         </Text>
         <View
           testID={props.testID ? `${props.testID}-next` : undefined}
           role="button"
+          focusable
+          focusVisibleStyle={focusRingStyle()}
+          accessibilityLabel="Next month"
           onPress={nextMonth}
-          class="size-7 items-center justify-center rounded-md border border-zinc-200 hover:bg-zinc-100 active:scale-95 dark:border-zinc-800 dark:hover:bg-zinc-800"
+          class="size-7 items-center justify-center rounded-md border border-border hover:bg-muted active:scale-95"
         >
           <Icon name="chevron-right" size={14} />
         </View>
@@ -149,7 +169,7 @@ export function Calendar(props: CalendarProps) {
         <Each of={WEEKDAYS} key={(w) => w}>
           {(w) => (
             <View class="h-7 items-center justify-center">
-              <Text class="text-[11px] font-medium text-zinc-400">{w()}</Text>
+              <Text class="text-[11px] font-medium text-muted-foreground">{w()}</Text>
             </View>
           )}
         </Each>
@@ -160,7 +180,7 @@ export function Calendar(props: CalendarProps) {
                 testID={props.testID ? `${props.testID}-day-${c().day}` : undefined}
                 day={c().day}
                 selected={selected() === c().iso}
-                onPress={() => props.onValueChange?.(c().iso)}
+                onPress={() => selectDate(c().iso)}
               />
             </If>
           )}

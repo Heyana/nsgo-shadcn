@@ -12,24 +12,18 @@ export type BadgeVariant =
   | "link"
   | "success";
 
-const badgeVariants = cva(
+export const badgeVariants = cva(
   "self-start flex-row items-center justify-center rounded-md border px-2 py-0.5",
   {
     variants: {
       variant: {
-        default: "border-transparent",
-        secondary:
-          "border-transparent bg-zinc-100 dark:bg-zinc-800",
-        destructive:
-          "border-transparent bg-red-600 dark:bg-red-600/90",
-        outline:
-          "border-zinc-200 bg-transparent dark:border-zinc-800",
-        ghost:
-          "border-transparent bg-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800",
-        link:
-          "border-transparent bg-transparent px-0",
-        success:
-          "border-transparent bg-emerald-100 dark:bg-emerald-950/80",
+        default: "border-transparent bg-primary",
+        secondary: "border-transparent bg-secondary",
+        destructive: "border-transparent bg-destructive",
+        outline: "border-border bg-transparent",
+        ghost: "border-transparent bg-transparent hover:bg-muted",
+        link: "border-transparent bg-transparent px-0",
+        success: "border-transparent bg-success/15",
       },
     },
     defaultVariants: {
@@ -41,13 +35,13 @@ const badgeVariants = cva(
 const badgeTextVariants = cva("text-xs font-semibold", {
   variants: {
     variant: {
-      default: "",
-      secondary: "text-zinc-900 dark:text-zinc-50",
+      default: "text-primary-foreground",
+      secondary: "text-secondary-foreground",
       destructive: "text-white",
-      outline: "text-zinc-900 dark:text-zinc-50",
-      ghost: "text-zinc-700 dark:text-zinc-300",
-      link: "text-zinc-900 underline dark:text-zinc-50",
-      success: "text-emerald-700 dark:text-emerald-300",
+      outline: "text-foreground",
+      ghost: "text-muted-foreground",
+      link: "text-primary underline",
+      success: "text-success",
     },
   },
   defaultVariants: {
@@ -59,6 +53,7 @@ export interface BadgeProps {
   variant?: BadgeVariant;
   label?: MaybeAccessor<string>;
   class?: string;
+  className?: string;
   textClass?: string;
   testID?: string;
   children?: JSX.Element;
@@ -72,6 +67,7 @@ export function Badge(props: BadgeProps) {
       badgeVariants({ variant }),
       variant === "default" && theme.primaryBg,
       props.class,
+      props.className,
     );
   };
   const txtClass = () => {
